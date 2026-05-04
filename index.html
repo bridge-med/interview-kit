@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewKit — 面接官の手帖 / BRIDGE</title>
+<meta name="description" content="医療機関の中途・新卒・PMI採用に対応する構造化面接ツール。事実と印象を分けて記録し、人当たりに流されない判断を支援する。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   BRIDGE Design Tokens v1.0 (inlined)
+   "Quiet Atelier / 職人の手記"
+   ========================================================================== */
+:root {
+  --kami:#FAFAF7; --kami-2:#F4F1E8; --kami-3:#EDE8DD;
+  --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#6E6E78; --sumi-4:#B8B5A8;
+  --shu:#C8553D; --shu-deep:#A8442F; --shu-pale:#F4D5CB;
+  --ai:#1B4965; --ai-deep:#0F2D44; --ai-pale:#C5D4E0;
+  --moegi:#8A9A5B; --moegi-deep:#6B7A4F; --moegi-pale:#C8D4B0;
+  --taisha:#8B5A2B; --taisha-deep:#6B4420; --taisha-pale:#D4B896;
+
+  --serif-jp:'Noto Serif JP', serif;
+  --sans-jp:'Noto Sans JP', sans-serif;
+  --serif-en:'Fraunces','Noto Serif JP', serif;
+  --sans-en:'Inter','Noto Sans JP', sans-serif;
+  --mono:'JetBrains Mono','Courier New', monospace;
+
+  --t-xs:11px; --t-sm:13px; --t-base:15px; --t-md:18px; --t-lg:22px;
+  --t-xl:28px; --t-2xl:36px; --t-3xl:48px;
+  --t-4xl:clamp(52px,8vw,96px); --t-display:clamp(72px,12vw,180px);
+
+  --s-1:4px; --s-2:8px; --s-3:16px; --s-4:24px;
+  --s-5:40px; --s-6:64px; --s-7:96px; --s-8:144px;
+  --pad-x:clamp(20px,5vw,80px); --max:1280px; --max-text:680px;
+
+  --line:rgba(10,10,15,0.08);
+  --line-strong:rgba(10,10,15,0.16);
+  --line-light:rgba(10,10,15,0.04);
+  --r-none:0; --r-xs:2px; --r-sm:4px;
+
+  --shadow-paper:0 1px 0 rgba(10,10,15,0.04), 0 8px 24px rgba(10,10,15,0.06);
+  --shadow-ink:0 2px 0 rgba(10,10,15,0.10);
+
+  --ease-out:cubic-bezier(0.2,0.7,0.2,1);
+  --ease-in-out:cubic-bezier(0.4,0,0.2,1);
+  --dur-fast:180ms; --dur-base:300ms; --dur-slow:600ms;
+}
+
+body.has-paper-texture::before {
+  content:''; position:fixed; inset:0; pointer-events:none;
+  z-index:200; opacity:0.028;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+body {
+  font-family: var(--sans-jp);
+  font-size: var(--t-base);
+  line-height: 1.75;
+  color: var(--sumi);
+  background: var(--kami);
+  font-feature-settings: "palt" 1;
+}
+img { display:block; max-width:100%; }
+a { color:inherit; text-decoration:none; }
+::selection { background: var(--shu); color:#fff; }
+h1, h2, h3, h4 {
+  text-wrap:balance; word-break:auto-phrase;
+  line-break:strict; overflow-wrap:break-word;
+}
+p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
+.nowrap { white-space:nowrap; }
+
+/* ============================================================
+   InterviewKit — 面接官の手帖
+   ============================================================ */
+
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+@media (max-width: 960px) {
+  .app { grid-template-columns: 1fr; }
+}
+
+/* ========== サイドバー(候補者一覧) ========== */
+.side {
+  border-right: 1px solid var(--line);
+  background: var(--kami-2);
+  padding: var(--s-4) var(--s-3);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+@media (max-width: 960px) {
+  .side { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+}
+.side-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: var(--s-3);
+  border-bottom: 2px solid var(--sumi);
+  margin-bottom: var(--s-3);
+}
+.side-brand .b-jp { font: 900 18px/1 var(--serif-jp); color: var(--sumi); letter-spacing: -0.01em; }
+.side-brand .b-en { font: 900 italic 11px/1 var(--serif-en); color: var(--shu); letter-spacing: 0.06em; }
+.side-brand .b-dot { color: var(--shu); }
+.side-sub {
+  font: 500 10px/1.4 var(--sans-en);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+  margin-bottom: var(--s-4);
+}
+
+.side-section-title {
+  font: 700 10px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+  margin: var(--s-4) 0 var(--s-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.side-section-title .count {
+  font: 900 italic 13px/1 var(--serif-en);
+  color: var(--shu);
+}
+
+.candidate-list { display: flex; flex-direction: column; gap: 2px; }
+.cand-item {
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  background: transparent;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: baseline;
+}
+.cand-item:hover { background: var(--kami); }
+.cand-item.active {
+  background: var(--kami);
+  border-left-color: var(--shu);
+}
+.cand-name { font: 700 14px/1.3 var(--serif-jp); color: var(--sumi); }
+.cand-meta {
+  grid-column: 1 / -1;
+  font: 500 10px/1.4 var(--mono);
+  color: var(--sumi-3);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+.cand-decision-mark {
+  font: 900 italic 10px/1 var(--serif-en);
+  letter-spacing: 0.08em;
+  padding: 3px 6px;
+  border-radius: var(--r-xs);
+}
+.cand-decision-mark.hire { color: var(--moegi-deep); background: var(--moegi-pale); }
+.cand-decision-mark.pass { color: var(--sumi-3); background: var(--kami-3); }
+.cand-decision-mark.callback { color: var(--ai-deep); background: var(--ai-pale); }
+.cand-decision-mark.alt { color: var(--taisha-deep); background: var(--taisha-pale); }
+.cand-decision-mark.hold { color: var(--shu-deep); background: var(--shu-pale); }
+.cand-decision-mark.empty { color: var(--sumi-4); background: transparent; border: 1px dashed var(--sumi-4); }
+
+.side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px dashed var(--line-strong);
+}
+.side-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font: 600 12px/1 var(--sans-jp);
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  color: var(--sumi);
+  transition: all var(--dur-fast) var(--ease-out);
+  text-align: left;
+}
+.side-btn:hover { background: var(--sumi); color: var(--kami); border-color: var(--sumi); }
+.side-btn.primary { background: var(--sumi); color: var(--kami); border-color: var(--sumi); }
+.side-btn.primary:hover { background: var(--shu); border-color: var(--shu); }
+.side-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+/* ========== メイン領域 ========== */
+.main {
+  padding: var(--s-5) clamp(20px, 4vw, 64px);
+  max-width: 1100px;
+}
+
+/* 表紙ヘッダ */
+.head-band {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--s-3);
+  border-bottom: 2px solid var(--sumi);
+  margin-bottom: var(--s-5);
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.head-band .h-title {
+  font: 900 28px/1.1 var(--serif-jp);
+  color: var(--sumi);
+  letter-spacing: -0.02em;
+}
+.head-band .h-title .shu { color: var(--shu); }
+.head-band .h-meta {
+  display: flex;
+  gap: var(--s-3);
+  font: 500 11px/1.4 var(--mono);
+  color: var(--sumi-3);
+  letter-spacing: 0.04em;
+}
+.head-band .h-meta strong { color: var(--sumi); font-weight: 700; }
+
+/* 章切替タブ */
+.chapter-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--s-5);
+}
+.chapter-tab {
+  padding: var(--s-3) var(--s-3);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--s-2);
+  align-items: baseline;
+  border-right: 1px solid var(--line);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.chapter-tab:last-child { border-right: none; }
+.chapter-tab:hover { background: var(--kami-2); }
+.chapter-tab.active { background: var(--kami-2); }
+.chapter-tab.active .ct-num { color: var(--shu); }
+.chapter-tab.active .ct-title { color: var(--sumi); }
+.ct-num {
+  font: 900 italic 26px/1 var(--serif-en);
+  color: var(--sumi-4);
+  letter-spacing: -0.02em;
+}
+.ct-meta { display: flex; flex-direction: column; gap: 2px; }
+.ct-eyebrow {
+  font: 700 9px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+}
+.ct-title { font: 700 16px/1.3 var(--serif-jp); color: var(--sumi-2); }
+
+.chapter { display: none; }
+.chapter.active { display: block; }
+
+/* ========== 第一章 設計 ========== */
+.setup-grid {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  gap: var(--s-5);
+  margin-bottom: var(--s-5);
+}
+@media (max-width: 800px) { .setup-grid { grid-template-columns: 1fr; } }
+
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--s-3);
+}
+.fld-label {
+  font: 700 10px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.fld-label .jp { font: 600 11px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
+.fld-label .hint { font: 400 11px/1.4 var(--sans-jp); color: var(--sumi-3); letter-spacing: 0; text-transform: none; font-weight: 400; }
+
+.fld input[type="text"],
+.fld input[type="date"],
+.fld textarea,
+.fld select {
+  width: 100%;
+  padding: 10px 12px;
+  font: 400 14px/1.6 var(--sans-jp);
+  color: var(--sumi);
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.fld input:focus,
+.fld textarea:focus,
+.fld select:focus {
+  outline: none;
+  border-color: var(--sumi);
+}
+.fld textarea { resize: vertical; min-height: 60px; font-family: var(--sans-jp); }
+
+/* 職種・レベル選択 */
+.role-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.role-pick.cols-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 600px) {
+  .role-pick { grid-template-columns: repeat(2, 1fr); }
+  .role-pick.cols-2 { grid-template-columns: repeat(1, 1fr); }
+}
+.role-card {
+  padding: 12px 10px;
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+.role-card:hover { border-color: var(--sumi-3); background: var(--kami-2); }
+.role-card.selected {
+  border-color: var(--shu);
+  background: var(--shu-pale);
+}
+.role-card.selected.lvl {
+  border-color: var(--ai);
+  background: var(--ai-pale);
+}
+.role-card .rc-num {
+  font: 900 italic 13px/1 var(--serif-en);
+  color: var(--shu);
+  letter-spacing: 0.08em;
+}
+.role-card.lvl .rc-num { color: var(--ai); }
+.role-card .rc-name { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
+.role-card .rc-desc { font: 400 11px/1.5 var(--sans-jp); color: var(--sumi-3); }
+
+/* PMI コンテキスト トグル */
+.pmi-toggle {
+  display: grid;
+  grid-template-columns: 28px 1fr 40px;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+  margin-top: 6px;
+}
+.pmi-toggle:hover { border-color: var(--sumi-3); }
+.pmi-toggle.on {
+  border-color: var(--moegi-deep);
+  background: var(--moegi-pale);
+}
+.pmi-toggle .pt-num {
+  font: 900 italic 14px/1 var(--serif-en);
+  color: var(--sumi-3);
+  text-align: center;
+}
+.pmi-toggle.on .pt-num { color: var(--moegi-deep); }
+.pmi-toggle .pt-meta { display: flex; flex-direction: column; gap: 3px; }
+.pmi-toggle .pt-name { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
+.pmi-toggle .pt-desc { font: 400 11px/1.5 var(--sans-jp); color: var(--sumi-3); }
+.pmi-switch {
+  width: 36px; height: 20px;
+  background: var(--kami-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  position: relative;
+  transition: background var(--dur-fast);
+}
+.pmi-switch::after {
+  content: '';
+  position: absolute;
+  top: 1px; left: 1px;
+  width: 16px; height: 16px;
+  background: var(--kami);
+  border-radius: 50%;
+  transition: transform var(--dur-fast);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+}
+.pmi-toggle.on .pmi-switch { background: var(--moegi-deep); border-color: var(--moegi-deep); }
+.pmi-toggle.on .pmi-switch::after { transform: translateX(16px); }
+
+/* セクション小見出し */
+.fld-sub-title {
+  font: 700 10px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+  margin: var(--s-3) 0 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.fld-sub-title .jp { font: 600 11px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
+
+/* 外せない3条件 */
+.must-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.must-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.must-num {
+  font: 900 italic 14px/1 var(--serif-en);
+  color: var(--shu);
+  text-align: center;
+}
+
+/* 質問テンプレ表示 */
+.tmpl-box {
+  border: 1px solid var(--line-strong);
+  background: var(--kami);
+  padding: var(--s-4);
+}
+.tmpl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--s-2);
+  margin-bottom: var(--s-3);
+  border-bottom: 1px dashed var(--line-strong);
+}
+.tmpl-title {
+  font: 700 14px/1.3 var(--serif-jp);
+  color: var(--sumi);
+}
+.tmpl-action {
+  display: flex;
+  gap: 6px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font: 600 11px/1 var(--sans-jp);
+  letter-spacing: 0.04em;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--sumi);
+  background: var(--sumi);
+  color: var(--kami);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.btn:hover { background: transparent; color: var(--sumi); }
+.btn.ghost { background: transparent; color: var(--sumi); }
+.btn.ghost:hover { background: var(--sumi); color: var(--kami); }
+.btn.shu { background: var(--shu); border-color: var(--shu); color: #fff; }
+.btn.shu:hover { background: transparent; color: var(--shu); }
+.btn.danger { border-color: var(--shu); color: var(--shu); background: transparent; }
+.btn.danger:hover { background: var(--shu); color: #fff; }
+.btn.sm { padding: 5px 10px; font-size: 10px; }
+.btn svg { width: 12px; height: 12px; }
+
+.tmpl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: q;
+}
+.tmpl-q {
+  display: grid;
+  grid-template-columns: 28px 1fr 24px;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  align-items: start;
+}
+.tmpl-q:last-child { border-bottom: none; }
+.tmpl-q-num {
+  font: 700 11px/1.3 var(--mono);
+  color: var(--sumi-3);
+  padding-top: 4px;
+}
+.tmpl-q-text {
+  font: 400 13px/1.7 var(--sans-jp);
+  color: var(--sumi);
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  resize: none;
+  width: 100%;
+}
+.tmpl-q-text:focus {
+  outline: none;
+  background: var(--kami-2);
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+}
+.tmpl-q-del {
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  color: var(--sumi-4);
+  border-radius: var(--r-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--dur-fast);
+}
+.tmpl-q-del:hover { color: var(--shu); border-color: var(--shu); }
+.tmpl-q-del svg { width: 11px; height: 11px; }
+
+.tmpl-add {
+  margin-top: var(--s-3);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tmpl-add input {
+  flex: 1;
+  padding: 8px 10px;
+  font: 400 12px/1.5 var(--sans-jp);
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+}
+
+/* ========== 第二章 対話 ========== */
+.dlg-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--kami-2);
+  border-left: 3px solid var(--shu);
+  margin-bottom: var(--s-4);
+}
+.dlg-head .dh-name {
+  font: 900 20px/1.2 var(--serif-jp);
+  color: var(--sumi);
+}
+.dlg-head .dh-pos {
+  font: 500 12px/1.4 var(--sans-jp);
+  color: var(--sumi-3);
+  margin-top: 2px;
+}
+.dlg-head .dh-musts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+  font: 500 11px/1.5 var(--mono);
+  color: var(--sumi-2);
+}
+.dlg-head .dh-musts .lab {
+  font: 700 9px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+  margin-bottom: 2px;
+}
+
+.qa-block {
+  border: 1px solid var(--line-strong);
+  background: var(--kami);
+  margin-bottom: var(--s-3);
+}
+.qa-q {
+  padding: var(--s-3) var(--s-3);
+  background: var(--kami-2);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.qa-q-num {
+  font: 900 italic 18px/1 var(--serif-en);
+  color: var(--shu);
+}
+.qa-q-text {
+  font: 700 14px/1.5 var(--serif-jp);
+  color: var(--sumi);
+}
+.qa-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+@media (max-width: 720px) { .qa-body { grid-template-columns: 1fr; } }
+.qa-cell {
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qa-cell.fact { border-right: 1px dashed var(--line-strong); }
+@media (max-width: 720px) {
+  .qa-cell.fact { border-right: none; border-bottom: 1px dashed var(--line-strong); }
+}
+.qa-cell-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 10px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.qa-cell.fact .qa-cell-label { color: var(--ai-deep); }
+.qa-cell.imp .qa-cell-label { color: var(--taisha-deep); }
+.qa-cell-label .jp {
+  font: 600 11px/1 var(--sans-jp);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--sumi-2);
+}
+.qa-cell-hint {
+  font: 400 10px/1.4 var(--sans-jp);
+  color: var(--sumi-3);
+  margin-bottom: 4px;
+}
+.qa-cell textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 8px 10px;
+  font: 400 13px/1.7 var(--sans-jp);
+  color: var(--sumi);
+  background: var(--kami);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  resize: vertical;
+}
+.qa-cell.fact textarea:focus { outline: none; border-color: var(--ai); }
+.qa-cell.imp textarea:focus { outline: none; border-color: var(--taisha); }
+
+/* 逆質問ログ */
+.rev-block {
+  border: 1px solid var(--line-strong);
+  background: var(--kami);
+  padding: var(--s-3) var(--s-4);
+  margin-top: var(--s-4);
+}
+.rev-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--s-2);
+  margin-bottom: var(--s-2);
+  border-bottom: 1px dashed var(--line-strong);
+}
+.rev-title { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
+.rev-sub { font: 400 11px/1.4 var(--sans-jp); color: var(--sumi-3); }
+.rev-block textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 8px 10px;
+  font: 400 13px/1.7 var(--sans-jp);
+  color: var(--sumi);
+  background: var(--kami);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  resize: vertical;
+}
+
+/* ========== 第三章 評価 ========== */
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+@media (max-width: 800px) { .score-grid { grid-template-columns: 1fr; } }
+
+.score-axis {
+  border: 1px solid var(--line-strong);
+  background: var(--kami);
+  padding: var(--s-3) var(--s-4);
+}
+.sa-head {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.sa-num {
+  font: 900 italic 16px/1 var(--serif-en);
+  color: var(--shu);
+}
+.sa-name { font: 700 14px/1.3 var(--serif-jp); color: var(--sumi); }
+.sa-name small { font: 400 11px/1 var(--sans-jp); color: var(--sumi-3); margin-left: 6px; }
+.sa-score {
+  font: 900 italic 22px/1 var(--serif-en);
+  color: var(--sumi);
+  min-width: 28px;
+  text-align: right;
+}
+.sa-score.empty { color: var(--sumi-4); }
+.sa-desc {
+  font: 400 11px/1.6 var(--sans-jp);
+  color: var(--sumi-3);
+  margin-bottom: 8px;
+}
+.sa-scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.sa-scale-btn {
+  padding: 6px 0;
+  font: 700 12px/1 var(--sans-en);
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  color: var(--sumi-3);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.sa-scale-btn:hover { border-color: var(--sumi-3); }
+.sa-scale-btn.selected {
+  background: var(--sumi);
+  color: var(--kami);
+  border-color: var(--sumi);
+}
+.sa-evidence {
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 10px;
+  font: 400 12px/1.6 var(--sans-jp);
+  color: var(--sumi);
+  background: var(--kami-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  resize: vertical;
+}
+.sa-evidence:focus { outline: none; border-color: var(--ai); }
+
+/* 印象偏向自己チェック */
+.bias-block {
+  border: 2px solid var(--shu);
+  background: var(--shu-pale);
+  padding: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.bias-head {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: var(--s-3);
+}
+.bias-num {
+  font: 900 italic 22px/1 var(--serif-en);
+  color: var(--shu);
+}
+.bias-title { font: 900 18px/1.3 var(--serif-jp); color: var(--shu-deep); }
+.bias-lead {
+  font: 400 12px/1.7 var(--sans-jp);
+  color: var(--sumi-2);
+  margin-bottom: var(--s-3);
+}
+.bias-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bias-row {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--kami);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  align-items: start;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.bias-row:hover { background: var(--kami-2); }
+.bias-row.checked { background: var(--moegi-pale); border-color: var(--moegi); }
+.bias-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--sumi-3);
+  border-radius: var(--r-xs);
+  background: var(--kami);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.bias-row.checked .bias-checkbox {
+  background: var(--moegi-deep);
+  border-color: var(--moegi-deep);
+}
+.bias-row.checked .bias-checkbox svg { display: block; color: #fff; width: 12px; height: 12px; }
+.bias-checkbox svg { display: none; }
+.bias-text { font: 400 13px/1.7 var(--sans-jp); color: var(--sumi); }
+
+/* 警告バナー */
+.bias-warn {
+  padding: 10px 14px;
+  background: var(--shu);
+  color: #fff;
+  font: 700 12px/1.5 var(--sans-jp);
+  border-radius: var(--r-xs);
+  margin-top: var(--s-3);
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+.bias-warn.visible { display: flex; }
+.bias-warn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* 総合判定 */
+.dec-block {
+  border: 1px solid var(--sumi);
+  background: var(--kami);
+  padding: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.dec-title {
+  font: 900 18px/1.2 var(--serif-jp);
+  color: var(--sumi);
+  margin-bottom: var(--s-3);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.dec-title .num {
+  font: 900 italic 22px/1 var(--serif-en);
+  color: var(--shu);
+}
+.dec-pick {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: var(--s-3);
+}
+@media (max-width: 720px) { .dec-pick { grid-template-columns: repeat(2, 1fr); } }
+.dec-card {
+  padding: 10px 8px;
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.dec-card:hover { border-color: var(--sumi-3); }
+.dec-card .dc-mark {
+  font: 900 italic 14px/1 var(--serif-en);
+  color: var(--sumi-3);
+  margin-bottom: 4px;
+}
+.dec-card .dc-label { font: 700 12px/1.3 var(--serif-jp); color: var(--sumi); }
+.dec-card.selected.hire { background: var(--moegi-pale); border-color: var(--moegi-deep); }
+.dec-card.selected.hire .dc-mark { color: var(--moegi-deep); }
+.dec-card.selected.pass { background: var(--kami-3); border-color: var(--sumi-2); }
+.dec-card.selected.pass .dc-mark { color: var(--sumi-2); }
+.dec-card.selected.callback { background: var(--ai-pale); border-color: var(--ai-deep); }
+.dec-card.selected.callback .dc-mark { color: var(--ai-deep); }
+.dec-card.selected.alt { background: var(--taisha-pale); border-color: var(--taisha-deep); }
+.dec-card.selected.alt .dc-mark { color: var(--taisha-deep); }
+.dec-card.selected.hold { background: var(--shu-pale); border-color: var(--shu-deep); }
+.dec-card.selected.hold .dc-mark { color: var(--shu-deep); }
+
+.dec-memo {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  font: 400 13px/1.7 var(--sans-jp);
+  color: var(--sumi);
+  background: var(--kami-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  resize: vertical;
+}
+
+.action-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+  margin-top: var(--s-4);
+}
+
+/* チャートエリア(レーダー風シンプル表示) */
+.score-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  background: var(--kami-2);
+  border: 1px solid var(--line);
+  margin-bottom: var(--s-4);
+}
+@media (max-width: 720px) { .score-summary { grid-template-columns: 1fr; } }
+.score-bars { display: flex; flex-direction: column; gap: 8px; }
+.score-bar-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 28px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.score-bar-row .lab { font: 600 11px/1.3 var(--sans-jp); color: var(--sumi-2); }
+.score-bar-row .val { font: 900 italic 14px/1 var(--serif-en); color: var(--shu); text-align: right; }
+.score-bar-track {
+  height: 8px;
+  background: var(--kami-3);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.score-bar-fill {
+  height: 100%;
+  background: var(--sumi);
+  transition: width var(--dur-base) var(--ease-out);
+}
+
+.score-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: var(--s-3);
+  background: var(--kami);
+  border: 1px solid var(--line-strong);
+}
+.score-total-lab {
+  font: 700 10px/1 var(--sans-en);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sumi-3);
+}
+.score-total-val {
+  font: 900 italic 56px/1 var(--serif-en);
+  color: var(--sumi);
+}
+.score-total-val .max {
+  font: 500 18px/1 var(--serif-en);
+  color: var(--sumi-3);
+}
+.score-total-note {
+  font: 400 11px/1.4 var(--sans-jp);
+  color: var(--sumi-3);
+  text-align: center;
+}
+
+/* 空状態 */
+.empty-state {
+  padding: var(--s-7) var(--s-4);
+  text-align: center;
+  color: var(--sumi-3);
+  border: 1px dashed var(--line-strong);
+  margin: var(--s-5) 0;
+}
+.empty-state h3 {
+  font: 700 18px/1.4 var(--serif-jp);
+  color: var(--sumi);
+  margin-bottom: var(--s-2);
+}
+.empty-state p {
+  font: 400 13px/1.7 var(--sans-jp);
+  color: var(--sumi-3);
+  margin-bottom: var(--s-3);
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* モーダル */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,15,0.42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--s-4);
+}
+.modal-back.open { display: flex; }
+.modal {
+  background: var(--kami);
+  border: 1px solid var(--sumi);
+  width: 100%;
+  max-width: 540px;
+  padding: var(--s-5);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-paper);
+}
+.modal h3 {
+  font: 900 22px/1.3 var(--serif-jp);
+  color: var(--sumi);
+  margin-bottom: var(--s-3);
+  padding-bottom: var(--s-2);
+  border-bottom: 2px solid var(--sumi);
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+
+/* トースト */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--sumi);
+  color: var(--kami);
+  padding: 10px 20px;
+  font: 600 13px/1.4 var(--sans-jp);
+  border-radius: var(--r-xs);
+  opacity: 0;
+  transition: all var(--dur-base) var(--ease-out);
+  pointer-events: none;
+  z-index: 2000;
+}
+.toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 印刷専用シート */
+.print-sheet { display: none; }
+
+@media print {
+  body { background: #fff; }
+  .side, .head-band, .chapter-tabs, .action-bar, .toast, .modal-back { display: none !important; }
+  .app { grid-template-columns: 1fr; }
+  .main { padding: 0; max-width: 100%; }
+  .chapter { display: none !important; }
+  .print-sheet { display: block !important; padding: 24px; }
+  .print-sheet * { color: #000 !important; }
+}
+
+.print-sheet {
+  font: 400 11px/1.6 'Noto Serif JP', serif;
+}
+.ps-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  border-bottom: 2px solid #000;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.ps-title { font: 900 22px/1.2 'Noto Serif JP', serif; }
+.ps-meta { font: 500 10px/1.5 'JetBrains Mono', monospace; text-align: right; }
+.ps-section {
+  margin-bottom: 14px;
+  border: 1px solid #000;
+  padding: 10px 12px;
+}
+.ps-section-title {
+  font: 700 10px/1 'Inter', sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #999;
+}
+.ps-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; padding: 4px 0; font-size: 11px; }
+.ps-row dt { font-weight: 700; }
+.ps-grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px; }
+.ps-grid5 .ps-axis { border: 1px solid #000; padding: 6px 4px; text-align: center; }
+.ps-grid5 .ps-axis-name { font-size: 9px; font-weight: 700; }
+.ps-grid5 .ps-axis-val { font: 900 italic 18px/1 'Fraunces', serif; }
+.ps-decision { font: 900 italic 28px/1 'Fraunces', serif; text-align: center; padding: 16px; border: 2px solid #000; }
+.ps-q { padding: 6px 0; border-bottom: 1px dashed #999; }
+.ps-q:last-child { border-bottom: none; }
+.ps-q-text { font-weight: 700; font-size: 11px; margin-bottom: 4px; }
+.ps-q-fact { font-size: 10px; color: #333; }
+
+/* ユーティリティ */
+.row-flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.muted { color: var(--sumi-3); }
+.tiny { font-size: 11px; }
+hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 0; }
+</style>
+</head>
+
+<body class="has-paper-texture">
+
+<!-- SVG symbols -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M7 7l1 13a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3 L 22 20 L 2 20 Z M 12 10 v 5 M 12 17.5 v 0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-export" viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-import" viewBox="0 0 24 24"><path d="M12 16V3M7 11l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-clip" viewBox="0 0 24 24"><path d="M9 4h6l1 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3l1-2zM9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- ============= サイドバー ============= -->
+  <aside class="side">
+    <div class="side-brand">
+      <span class="b-jp">面接官の手帖<span class="b-dot">.</span></span>
+      <span class="b-en">InterviewKit</span>
+    </div>
+    <div class="side-sub">By BRIDGE / 構造化面接 v1.0</div>
+
+    <div class="side-section-title">
+      候補者
+      <span class="count" id="cand-count">0</span>
+    </div>
+    <div class="candidate-list" id="candidate-list"></div>
+
+    <div class="side-actions">
+      <button class="side-btn primary" onclick="newCandidate()">
+        <svg><use href="#ic-plus"/></svg>
+        新しい候補者
+      </button>
+      <button class="side-btn" onclick="exportJSON()">
+        <svg><use href="#ic-export"/></svg>
+        書き出し(JSON)
+      </button>
+      <button class="side-btn" onclick="document.getElementById('import-file').click()">
+        <svg><use href="#ic-import"/></svg>
+        読み込み(JSON)
+      </button>
+      <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importJSON(event)">
+      <button class="side-btn" onclick="confirmReset()">
+        <svg><use href="#ic-trash"/></svg>
+        全データ削除
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============= メイン ============= -->
+  <main class="main" id="main">
+    <!-- 動的に描画 -->
+  </main>
+</div>
+
+<!-- 印刷シート -->
+<div class="print-sheet" id="print-sheet"></div>
+
+<!-- モーダル -->
+<div class="modal-back" id="modal-back">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<!-- トースト -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// InterviewKit core
+// ============================================================
+
+// ----- 職種カテゴリ(現場実態の軸) -----
+const JOB_CATEGORIES = [
+  { id: 'reha',    name: 'リハビリ',     desc: 'PT・OT・ST' },
+  { id: 'nursing', name: '看護',         desc: '看護師・准看護師' },
+  { id: 'care',    name: '介護',         desc: '介護福祉士・介護職員' },
+  { id: 'tech',    name: '医療技術職',   desc: '放射線・検査・薬剤・臨床工学' },
+  { id: 'admin',   name: '事務',         desc: '医事・総務・経理・人事' },
+  { id: 'other',   name: 'その他',       desc: '上記以外の職種' },
+];
+
+// ----- 経験レベル(年次・役職の軸) -----
+const LEVEL_TYPES = [
+  { id: 'newgrad',  name: '新卒・第二新卒', desc: '社会人経験3年以内' },
+  { id: 'staff',    name: '一般スタッフ',   desc: '実働3〜5年・指導は受ける側' },
+  { id: 'midlevel', name: '中堅・主任',     desc: '5〜10年・現場リーダー候補' },
+  { id: 'manager',  name: '管理職',         desc: '師長・部長・マネジャー' },
+];
+
+// ----- レベル別 共通質問(各4問) -----
+// 職種を問わず、経験段階に応じて深掘りすべき軸
+const LEVEL_QUESTIONS = {
+  newgrad: [
+    '学生時代・前職で一番熱中したことを、続けた理由まで含めて',
+    'うまくいかなかった経験を一つ。原因をどう考え、次にどう変えましたか',
+    'なぜ医療業界か、なぜこの職種を選んだか。自分の言葉で',
+    '何か質問はありますか(逆質問の中身で関心の所在を見る)',
+  ],
+  staff: [
+    'これまでの仕事で手応えを感じた場面を一つ。どう関わって何が変わりましたか',
+    '苦手だと感じる相手・状況はありますか。どう向き合ってきましたか',
+    '直近1年で身につけたスキル・知識は何ですか。きっかけは',
+    '5年後どうなっていたいですか。そのために今やっていることは',
+  ],
+  midlevel: [
+    '後輩や部下の育成で、印象に残っている関わりを一つ',
+    '部署内で意見が食い違った時、どう調整してきましたか。具体例で',
+    '何かを「やめる」判断をした経験はありますか。何を残して、何を削りましたか',
+    '自分の限界・苦手領域はどこだと自覚していますか',
+  ],
+  manager: [
+    '部門の業績を立て直した・上向かせた経験を、数字を交えて',
+    '上層部・経営陣との合意形成で苦労した例を一つ',
+    '部下の評価で迷った時の判断軸は何ですか',
+    '当院・当社に来た場合、最初の100日で何をしますか',
+  ],
+};
+
+// ----- 職種特化 質問(各4問) -----
+// その職種の現場実態に踏み込む質問
+const CATEGORY_QUESTIONS = {
+  reha: [
+    '担当患者で、思うように改善が出ず長期化した症例の関わりを一つ',
+    '単位数・在院日数・自宅復帰率など、自分が気にしている指標は何ですか',
+    '医師・看護・介護との連携で、うまくいった例と難しかった例を',
+    '算定要件や記録様式の変更があった時、どう対応してきましたか',
+  ],
+  nursing: [
+    'インシデントを発見した・自分が当事者になった経験。どう報告・対応しましたか',
+    '急変対応で、自分の判断が問われた場面を一つ',
+    '他職種(医師・リハ・介護)との連携で、看護として何を持ち込めますか',
+    '夜勤・シフトの組み方で、譲れない条件・希望はありますか',
+  ],
+  care: [
+    '認知症の方への関わりで、印象に残っている対応を一つ',
+    'ご家族との関係づくりで意識していることは',
+    '看取り・終末期に立ち会った経験はありますか。何を考えましたか',
+    '体力的にきつい時期、自分のコンディションはどう管理していますか',
+  ],
+  tech: [
+    '専門の検査・撮影・薬剤管理で、自分が一番自信のある領域は',
+    '機器・システムの扱いで、独学で身につけたものは何ですか',
+    '医師・看護からの依頼に違和感があった時、どう対応してきましたか',
+    '院内研修や資格取得で、直近で取り組んでいることは',
+  ],
+  admin: [
+    '直近の業務で、自分が誇れる仕事を一つ',
+    '数字の管理(請求・精算・予算)で意識していることは',
+    'Excel(関数・ピボット・マクロ)・院内システムで何ができますか',
+    '医師・看護との関わりで、難しかった例を一つ',
+  ],
+  other: [
+    '直近の業務で、自分が手応えを感じた仕事を一つ',
+    '苦手な相手・状況にどう向き合ってきましたか',
+    '自分の専門で、人より一歩深く知っていると言えることは',
+    '当院・当社で何をやりたいか、自分の言葉で',
+  ],
+};
+
+// ----- PMI コンテキスト追加質問(フラグONで末尾に上乗せ) -----
+const PMI_QUESTIONS = [
+  '過去に組織変更・合併・体制変更を経験したことはありますか',
+  '「前のやり方の方が良かった」と感じる場面、どう振る舞いますか',
+  '不安・不満を抱えるメンバーへの関わり方は',
+  '新体制で最初の3ヶ月、何を優先しますか',
+];
+
+// ----- 質問合成 -----
+function buildQuestions(categoryId, levelId, pmiContext) {
+  const lvl = LEVEL_QUESTIONS[levelId] || LEVEL_QUESTIONS.staff;
+  const cat = CATEGORY_QUESTIONS[categoryId] || CATEGORY_QUESTIONS.other;
+  const pmi = pmiContext ? PMI_QUESTIONS : [];
+  return [...lvl, ...cat, ...pmi];
+}
+
+// ----- 評価軸 -----
+const SCORE_AXES = [
+  { id: 'skill', name: '職務スキル', en: 'Skill', desc: '役職・業務に必要な実技・知識・経験の深さ' },
+  { id: 'culture', name: '文化適合', en: 'Culture Fit', desc: '組織の価値観・働き方との相性、馴染みやすさ' },
+  { id: 'reproducibility', name: '再現性', en: 'Reproducibility', desc: '前職での成功を新環境で再現できる力。属人性の低さ' },
+  { id: 'resilience', name: '逆境耐性', en: 'Resilience', desc: 'ストレス・変化・困難への対応。立ち直る力' },
+  { id: 'relationship', name: '関係構築力', en: 'Relationship', desc: '医師・看護・他職種との信頼関係を作る力' },
+];
+
+// ----- 印象偏向チェック(全職種共通) -----
+const BIAS_CHECKS = [
+  '会話が弾んだ・人当たりが良かった、を採用根拠にしていないか',
+  '「事実欄」に5軸スコアの根拠が書けているか確認したか',
+  '印象が良かった人ほど、不安・気がかりも具体的に書いたか',
+  '前職の肩書き・出身校に評価が引っ張られていないか',
+  '同じ職種・レベルの過去面接者と並べて比較したか',
+];
+
+// ----- 職種別 印象偏向 追加チェック -----
+const CATEGORY_BIAS_CHECKS = {
+  reha:    ['控えめな話し方を、消極性や指導力不足と取り違えていないか'],
+  nursing: ['性別比の偏りに無自覚なまま採点していないか', '夜勤の経験差を、能力差と混同していないか'],
+  care:    ['介護職への待遇のステレオタイプを、評価に持ち込んでいないか'],
+  tech:    ['専門用語の語彙量だけで、職務スキルを高く採点していないか'],
+  admin:   ['医療現場の経験がないことを、過度にマイナスに扱っていないか'],
+  other:   [],
+};
+
+// ----- 判定 -----
+const DECISIONS = [
+  { id: 'hire', mark: 'A', label: '採用推奨' },
+  { id: 'callback', mark: 'B', label: '再面接' },
+  { id: 'alt', mark: 'C', label: '別枠検討' },
+  { id: 'hold', mark: 'H', label: '保留' },
+  { id: 'pass', mark: 'X', label: '見送り' },
+];
+
+// ----- 旧 positionType → 新 (category, level, pmi) のマイグレーション写像 -----
+const LEGACY_POSITION_MAP = {
+  staff:    { category: 'other', level: 'staff',    pmi: false },
+  midlevel: { category: 'other', level: 'midlevel', pmi: false },
+  manager:  { category: 'other', level: 'manager',  pmi: false },
+  newgrad:  { category: 'other', level: 'newgrad',  pmi: false },
+  admin:    { category: 'admin', level: 'staff',    pmi: false },
+  pmi:      { category: 'other', level: 'midlevel', pmi: true  },
+};
+
+// ============================================================
+// データ層
+// ============================================================
+const STORAGE_KEY = 'bridge.interviewkit.v1';
+
+let state = {
+  candidates: [],
+  currentId: null,
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.candidates)) {
+        state = parsed;
+        state.candidates.forEach(migrateCandidate);
+      }
+    }
+  } catch (e) {
+    console.warn('読込失敗', e);
+  }
+}
+
+// 旧スキーマ(positionType 1軸)→ 新スキーマ(category × level + pmi) への移行
+function migrateCandidate(c) {
+  // 既に新スキーマなら何もしない
+  if (c.category && c.level) return;
+  const legacy = LEGACY_POSITION_MAP[c.positionType] || LEGACY_POSITION_MAP.staff;
+  c.category = legacy.category;
+  c.level = legacy.level;
+  c.pmiContext = legacy.pmi;
+  // positionType は互換のため残す(旧JSONの読み戻しでも動くように)
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast('保存に失敗しました');
+  }
+}
+
+function uid() {
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function todayISO() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+
+function makeBlankCandidate() {
+  const category = 'other';
+  const level = 'staff';
+  const pmiContext = false;
+  return {
+    id: uid(),
+    name: '',
+    position: '',
+    category,
+    level,
+    pmiContext,
+    interviewDate: todayISO(),
+    interviewerName: '',
+    mustHaves: ['', '', ''],
+    questions: buildQuestions(category, level, pmiContext).map(q => ({ q, fact: '', impression: '' })),
+    reverseQuestions: '',
+    scores: { skill: 0, culture: 0, reproducibility: 0, resilience: 0, relationship: 0 },
+    scoreEvidence: { skill: '', culture: '', reproducibility: '', resilience: '', relationship: '' },
+    biasChecks: [],
+    decision: '',
+    memo: '',
+    activeChapter: 1,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function getCurrent() {
+  return state.candidates.find(c => c.id === state.currentId);
+}
+
+function updateCurrent(fn) {
+  const c = getCurrent();
+  if (!c) return;
+  fn(c);
+  c.updatedAt = new Date().toISOString();
+  saveState();
+}
+
+// ============================================================
+// アクション
+// ============================================================
+function newCandidate() {
+  const c = makeBlankCandidate();
+  state.candidates.unshift(c);
+  state.currentId = c.id;
+  saveState();
+  render();
+}
+
+function selectCandidate(id) {
+  state.currentId = id;
+  saveState();
+  render();
+}
+
+function deleteCandidate(id) {
+  if (!confirm('この候補者の記録を削除します。よろしいですか？')) return;
+  state.candidates = state.candidates.filter(c => c.id !== id);
+  if (state.currentId === id) {
+    state.currentId = state.candidates[0]?.id || null;
+  }
+  saveState();
+  render();
+  toast('削除しました');
+}
+
+function setChapter(n) {
+  updateCurrent(c => { c.activeChapter = n; });
+  render();
+}
+
+function regenerateTemplate() {
+  const c = getCurrent();
+  if (!c) return;
+  if (c.questions.some(q => q.fact || q.impression)) {
+    if (!confirm('入力済みの回答メモがあります。質問テンプレを差し替えますか？(回答は失われます)')) return;
+  }
+  updateCurrent(cur => {
+    cur.questions = buildQuestions(cur.category, cur.level, cur.pmiContext)
+      .map(q => ({ q, fact: '', impression: '' }));
+  });
+  render();
+  toast('質問テンプレを再生成しました');
+}
+
+// カテゴリ/レベル/PMI のいずれかを変えた時の共通処理
+function applyTemplateChange(c, fieldUpdater) {
+  const hasInput = c.questions.some(q => q.fact || q.impression);
+  if (hasInput) {
+    if (!confirm('質問テンプレが入れ替わります。入力済みの回答は順番で残しますが、質問の意味とずれる可能性があります。続けますか？')) return false;
+  }
+  updateCurrent(cur => {
+    fieldUpdater(cur);
+    const newQs = buildQuestions(cur.category, cur.level, cur.pmiContext);
+    if (!hasInput) {
+      cur.questions = newQs.map(q => ({ q, fact: '', impression: '' }));
+    } else {
+      // 質問は新テンプレ、回答は順番で引き継ぐ。
+      // 旧の方が長ければ末尾に「(質問廃止)」として残し、ユーザが内容を再配置できるようにする
+      cur.questions = newQs.map((q, i) => ({
+        q,
+        fact: cur.questions[i]?.fact || '',
+        impression: cur.questions[i]?.impression || '',
+      }));
+      const extra = c.questions.slice(newQs.length).filter(q => q.fact || q.impression);
+      extra.forEach(e => {
+        cur.questions.push({ q: '(旧質問・要再配置) ' + e.q, fact: e.fact, impression: e.impression });
+      });
+    }
+  });
+  return true;
+}
+
+function setCategory(catId) {
+  const c = getCurrent();
+  if (!c) return;
+  if (c.category === catId) return;
+  if (applyTemplateChange(c, cur => {
+    cur.category = catId;
+    // 職種が変わると追加バイアスチェック項目も入れ替わるので、追加分の状態はリセット
+    cur.biasChecks = (cur.biasChecks || []).slice(0, BIAS_CHECKS.length);
+  })) render();
+}
+
+function setLevel(lvId) {
+  const c = getCurrent();
+  if (!c) return;
+  if (c.level === lvId) return;
+  if (applyTemplateChange(c, cur => { cur.level = lvId; })) render();
+}
+
+function togglePMI() {
+  const c = getCurrent();
+  if (!c) return;
+  if (applyTemplateChange(c, cur => { cur.pmiContext = !cur.pmiContext; })) render();
+}
+
+function addQuestion() {
+  const input = document.getElementById('add-q-input');
+  const v = input.value.trim();
+  if (!v) return;
+  updateCurrent(c => { c.questions.push({ q: v, fact: '', impression: '' }); });
+  input.value = '';
+  render();
+}
+
+function removeQuestion(idx) {
+  updateCurrent(c => { c.questions.splice(idx, 1); });
+  render();
+}
+
+function updateQuestionText(idx, text) {
+  updateCurrent(c => { c.questions[idx].q = text; });
+}
+
+function updateQA(idx, key, val) {
+  updateCurrent(c => { c.questions[idx][key] = val; });
+}
+
+function setScore(axis, val) {
+  updateCurrent(c => { c.scores[axis] = val; });
+  renderChapter3();
+}
+
+function setEvidence(axis, val) {
+  updateCurrent(c => { c.scoreEvidence[axis] = val; });
+}
+
+function getBiasItems(c) {
+  const cat = CATEGORY_BIAS_CHECKS[c.category] || [];
+  return [...BIAS_CHECKS, ...cat];
+}
+
+function isBiasChecked(c, i) {
+  return Array.isArray(c.biasChecks) && c.biasChecks[i] === true;
+}
+
+function toggleBias(idx) {
+  updateCurrent(c => {
+    if (!Array.isArray(c.biasChecks)) c.biasChecks = [];
+    const items = getBiasItems(c);
+    while (c.biasChecks.length < items.length) c.biasChecks.push(false);
+    c.biasChecks[idx] = !c.biasChecks[idx];
+  });
+  renderChapter3();
+}
+
+function setDecision(id) {
+  updateCurrent(c => { c.decision = id; });
+  render();
+}
+
+// ============================================================
+// JSON 入出力
+// ============================================================
+function exportJSON() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `interview-kit-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('書き出しました');
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('不正な形式');
+      if (!confirm(`${parsed.candidates.length}件の候補者データを読み込みます。現在のデータは置き換えられます。よろしいですか？`)) return;
+      state = parsed;
+      saveState();
+      render();
+      toast('読み込みました');
+    } catch (err) {
+      toast('読み込み失敗: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+function confirmReset() {
+  if (!confirm('全候補者データを削除します。元に戻せません。よろしいですか？')) return;
+  if (!confirm('本当に全削除して良いですか？(2回目の確認)')) return;
+  state = { candidates: [], currentId: null };
+  saveState();
+  render();
+  toast('全データを削除しました');
+}
+
+// ============================================================
+// 印刷
+// ============================================================
+function printSheet() {
+  const c = getCurrent();
+  if (!c) return;
+  const sheet = document.getElementById('print-sheet');
+  sheet.innerHTML = renderPrintSheet(c);
+  setTimeout(() => window.print(), 100);
+}
+
+function renderPrintSheet(c) {
+  const roleLabel = candidateRoleLabel(c);
+  const decision = DECISIONS.find(d => d.id === c.decision);
+  const total = Object.values(c.scores).reduce((a, b) => a + b, 0);
+  const scoreRows = SCORE_AXES.map(ax => `
+    <div class="ps-axis">
+      <div class="ps-axis-name">${ax.name}</div>
+      <div class="ps-axis-val">${c.scores[ax.id] || '-'}</div>
+    </div>
+  `).join('');
+  const evidenceRows = SCORE_AXES.map(ax => c.scoreEvidence[ax.id] ? `
+    <div style="padding:4px 0;border-bottom:1px dashed #999;">
+      <strong style="font-size:10px">${ax.name}</strong>: <span style="font-size:10px">${escapeHTML(c.scoreEvidence[ax.id])}</span>
+    </div>
+  ` : '').join('');
+  const factRows = c.questions.filter(q => q.fact).map((q, i) => `
+    <div class="ps-q">
+      <div class="ps-q-text">Q${i + 1}. ${escapeHTML(q.q)}</div>
+      <div class="ps-q-fact">${escapeHTML(q.fact).replace(/\n/g, '<br>')}</div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="ps-head">
+      <div>
+        <div class="ps-title">${escapeHTML(c.name || '(候補者名なし)')}</div>
+        <div style="font-size:11px;margin-top:4px">${escapeHTML(c.position || '')} / ${escapeHTML(roleLabel)}</div>
+      </div>
+      <div class="ps-meta">
+        面接日: ${escapeHTML(c.interviewDate)}<br>
+        面接官: ${escapeHTML(c.interviewerName || '-')}<br>
+        InterviewKit / BRIDGE
+      </div>
+    </div>
+
+    <div class="ps-section">
+      <div class="ps-section-title">外せない3条件</div>
+      ${c.mustHaves.map((m, i) => `<div style="font-size:11px;padding:2px 0">${i + 1}. ${escapeHTML(m) || '<span style="color:#999">(未記入)</span>'}</div>`).join('')}
+    </div>
+
+    <div class="ps-section">
+      <div class="ps-section-title">5軸スコア (各5段階・合計${total}/25)</div>
+      <div class="ps-grid5">${scoreRows}</div>
+    </div>
+
+    ${evidenceRows ? `<div class="ps-section">
+      <div class="ps-section-title">評価の根拠</div>
+      ${evidenceRows}
+    </div>` : ''}
+
+    <div class="ps-section">
+      <div class="ps-section-title">面接記録(事実)</div>
+      ${factRows || '<div style="font-size:11px;color:#999">記録なし</div>'}
+    </div>
+
+    ${c.reverseQuestions ? `<div class="ps-section">
+      <div class="ps-section-title">候補者からの逆質問</div>
+      <div style="font-size:11px;white-space:pre-wrap">${escapeHTML(c.reverseQuestions)}</div>
+    </div>` : ''}
+
+    ${c.memo ? `<div class="ps-section">
+      <div class="ps-section-title">所見</div>
+      <div style="font-size:11px;white-space:pre-wrap">${escapeHTML(c.memo)}</div>
+    </div>` : ''}
+
+    <div class="ps-decision">
+      ${decision ? `${decision.mark} — ${decision.label}` : '判定: 未決'}
+    </div>
+
+    <div style="margin-top:16px;font-size:9px;color:#666;text-align:right">
+      Generated by InterviewKit / BRIDGE — ${new Date().toLocaleString('ja-JP')}
+    </div>
+  `;
+}
+
+// ============================================================
+// 描画
+// ============================================================
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+// 候補者の職種×レベル(+PMI) を1行表示用にまとめる
+function candidateRoleLabel(c) {
+  const cat = JOB_CATEGORIES.find(j => j.id === c.category);
+  const lvl = LEVEL_TYPES.find(l => l.id === c.level);
+  const parts = [];
+  if (cat) parts.push(cat.name);
+  if (lvl) parts.push(lvl.name);
+  if (c.pmiContext) parts.push('PMI');
+  return parts.join(' / ');
+}
+
+function render() {
+  renderSidebar();
+  renderMain();
+}
+
+function renderSidebar() {
+  const list = document.getElementById('candidate-list');
+  document.getElementById('cand-count').textContent = state.candidates.length;
+  if (state.candidates.length === 0) {
+    list.innerHTML = '<div style="padding:12px;font-size:11px;color:var(--sumi-3);font-style:italic">候補者がまだいません</div>';
+    return;
+  }
+  list.innerHTML = state.candidates.map(c => {
+    const decision = DECISIONS.find(d => d.id === c.decision);
+    const roleLabel = candidateRoleLabel(c);
+    const mark = decision ? decision.mark : '·';
+    const cls = decision ? decision.id : 'empty';
+    return `
+      <div class="cand-item ${c.id === state.currentId ? 'active' : ''}" onclick="selectCandidate('${c.id}')">
+        <div class="cand-name">${escapeHTML(c.name) || '<span style="color:var(--sumi-3);font-style:italic">名前未記入</span>'}</div>
+        <div class="cand-decision-mark ${cls}">${mark}</div>
+        <div class="cand-meta">${escapeHTML(c.interviewDate)} / ${escapeHTML(roleLabel)} ${c.position ? '· ' + escapeHTML(c.position) : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMain() {
+  const main = document.getElementById('main');
+  const c = getCurrent();
+  if (!c) {
+    main.innerHTML = `
+      <div class="empty-state">
+        <h3>面接の記録を始める</h3>
+        <p>左の「新しい候補者」から始めてください。<br>事実と印象を分けて記録し、人当たりに引っ張られない判断をサポートします。</p>
+        <button class="btn shu" onclick="newCandidate()">
+          <svg><use href="#ic-plus"/></svg> 最初の候補者を作る
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const ch = c.activeChapter || 1;
+  main.innerHTML = `
+    <div class="head-band">
+      <div>
+        <div class="h-title">${escapeHTML(c.name) || '<span class="muted">候補者名(未入力)</span>'} <span class="shu">·</span> <span style="font-size:14px;font-weight:500;color:var(--sumi-3)">${escapeHTML(c.position) || ''}</span></div>
+      </div>
+      <div class="h-meta">
+        <span>面接日: <strong>${escapeHTML(c.interviewDate)}</strong></span>
+        <span>面接官: <strong>${escapeHTML(c.interviewerName) || '-'}</strong></span>
+        <button class="btn ghost sm" onclick="deleteCandidate('${c.id}')">
+          <svg><use href="#ic-trash"/></svg> この候補者を削除
+        </button>
+      </div>
+    </div>
+
+    <div class="chapter-tabs">
+      <button class="chapter-tab ${ch === 1 ? 'active' : ''}" onclick="setChapter(1)">
+        <span class="ct-num">01</span>
+        <span class="ct-meta">
+          <span class="ct-eyebrow">Setup</span>
+          <span class="ct-title">設計</span>
+        </span>
+      </button>
+      <button class="chapter-tab ${ch === 2 ? 'active' : ''}" onclick="setChapter(2)">
+        <span class="ct-num">02</span>
+        <span class="ct-meta">
+          <span class="ct-eyebrow">Dialogue</span>
+          <span class="ct-title">対話</span>
+        </span>
+      </button>
+      <button class="chapter-tab ${ch === 3 ? 'active' : ''}" onclick="setChapter(3)">
+        <span class="ct-num">03</span>
+        <span class="ct-meta">
+          <span class="ct-eyebrow">Assessment</span>
+          <span class="ct-title">評価</span>
+        </span>
+      </button>
+    </div>
+
+    <div id="chapter-body"></div>
+  `;
+
+  if (ch === 1) renderChapter1();
+  else if (ch === 2) renderChapter2();
+  else renderChapter3();
+}
+
+function renderChapter1() {
+  const c = getCurrent();
+  const body = document.getElementById('chapter-body');
+  body.innerHTML = `
+    <div class="chapter active">
+      <div class="setup-grid">
+        <div>
+          <div class="fld">
+            <label class="fld-label"><span>Candidate</span><span class="jp">候補者氏名</span></label>
+            <input type="text" id="f-name" value="${escapeHTML(c.name)}" placeholder="例) 山田 花子">
+          </div>
+          <div class="fld">
+            <label class="fld-label"><span>Position</span><span class="jp">応募ポジション</span></label>
+            <input type="text" id="f-pos" value="${escapeHTML(c.position)}" placeholder="例) 看護部 主任候補 / 医事課 経験者枠">
+          </div>
+          <div class="fld">
+            <label class="fld-label"><span>Interview Date</span><span class="jp">面接日</span></label>
+            <input type="date" id="f-date" value="${escapeHTML(c.interviewDate)}">
+          </div>
+          <div class="fld">
+            <label class="fld-label"><span>Interviewer</span><span class="jp">面接官名</span></label>
+            <input type="text" id="f-interviewer" value="${escapeHTML(c.interviewerName)}" placeholder="例) 橋本 渉">
+          </div>
+
+          <hr class="sep">
+
+          <div class="fld">
+            <label class="fld-label">
+              <span>Job Category</span><span class="jp">職種</span>
+              <span class="hint">現場実態に踏み込む4問が変わる</span>
+            </label>
+            <div class="role-pick">
+              ${JOB_CATEGORIES.map((r, i) => `
+                <button class="role-card ${c.category === r.id ? 'selected' : ''}" onclick="setCategory('${r.id}')">
+                  <span class="rc-num">${String(i + 1).padStart(2, '0')}</span>
+                  <span class="rc-name">${r.name}</span>
+                  <span class="rc-desc">${r.desc}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="fld-sub-title"><span>Experience Level</span><span class="jp">経験レベル</span></div>
+            <div class="role-pick cols-2">
+              ${LEVEL_TYPES.map((r, i) => `
+                <button class="role-card lvl ${c.level === r.id ? 'selected lvl' : ''}" onclick="setLevel('${r.id}')">
+                  <span class="rc-num">${String(i + 1).padStart(2, '0')}</span>
+                  <span class="rc-name">${r.name}</span>
+                  <span class="rc-desc">${r.desc}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="pmi-toggle ${c.pmiContext ? 'on' : ''}" onclick="togglePMI()">
+              <span class="pt-num">＋</span>
+              <span class="pt-meta">
+                <span class="pt-name">PMI 状況下の面接</span>
+                <span class="pt-desc">統合・体制変更直後ならON。新体制適応の質問4問を末尾に追加</span>
+              </span>
+              <span class="pmi-switch"></span>
+            </div>
+          </div>
+
+          <hr class="sep">
+
+          <div class="fld">
+            <label class="fld-label">
+              <span>Must Haves</span>
+              <span class="hint">採用で外せない条件を3つ。面接の軸になる</span>
+            </label>
+            <div class="must-list">
+              ${[0, 1, 2].map(i => `
+                <div class="must-row">
+                  <span class="must-num">${i + 1}</span>
+                  <input type="text" id="f-must-${i}" value="${escapeHTML(c.mustHaves[i] || '')}" placeholder="例) 急性期病棟経験あり / 計数感覚 / 主体的に動ける">
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="tmpl-box">
+            <div class="tmpl-head">
+              <div>
+                <div class="tmpl-title">質問テンプレ <small style="font-weight:400;color:var(--sumi-3);font-size:11px">(職種×レベルから自動生成・編集可)</small></div>
+              </div>
+              <div class="tmpl-action">
+                <button class="btn ghost sm" onclick="regenerateTemplate()">標準に戻す</button>
+              </div>
+            </div>
+
+            <div class="tmpl-list" id="tmpl-list">
+              ${c.questions.map((q, i) => `
+                <div class="tmpl-q">
+                  <div class="tmpl-q-num">Q${i + 1}</div>
+                  <textarea class="tmpl-q-text" rows="2" oninput="updateQuestionText(${i}, this.value)">${escapeHTML(q.q)}</textarea>
+                  <button class="tmpl-q-del" onclick="removeQuestion(${i})" title="削除">
+                    <svg><use href="#ic-x"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="tmpl-add">
+              <input type="text" id="add-q-input" placeholder="質問を追加…(Enter)">
+              <button class="btn shu sm" onclick="addQuestion()">
+                <svg><use href="#ic-plus"/></svg> 追加
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--kami-2);border-left:3px solid var(--moegi);font:400 12px/1.7 var(--sans-jp);color:var(--sumi-2)">
+            <strong style="color:var(--moegi-deep)">設計のコツ:</strong> 質問は8問前後がちょうどいい。多すぎると深掘りできず、印象だけで判断しがちになる。
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn shu" onclick="setChapter(2)">
+          面接を始める <svg><use href="#ic-arrow-right"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  // フィールドバインド
+  document.getElementById('f-name').addEventListener('input', e => {
+    updateCurrent(c => { c.name = e.target.value; });
+    renderSidebar();
+  });
+  document.getElementById('f-pos').addEventListener('input', e => {
+    updateCurrent(c => { c.position = e.target.value; });
+    renderSidebar();
+  });
+  document.getElementById('f-date').addEventListener('input', e => {
+    updateCurrent(c => { c.interviewDate = e.target.value; });
+    renderSidebar();
+  });
+  document.getElementById('f-interviewer').addEventListener('input', e => {
+    updateCurrent(c => { c.interviewerName = e.target.value; });
+  });
+  [0, 1, 2].forEach(i => {
+    document.getElementById(`f-must-${i}`).addEventListener('input', e => {
+      updateCurrent(c => { c.mustHaves[i] = e.target.value; });
+    });
+  });
+  document.getElementById('add-q-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addQuestion(); }
+  });
+}
+
+function renderChapter2() {
+  const c = getCurrent();
+  const body = document.getElementById('chapter-body');
+  const roleLabel = candidateRoleLabel(c);
+  body.innerHTML = `
+    <div class="chapter active">
+      <div class="dlg-head">
+        <div>
+          <div class="dh-name">${escapeHTML(c.name) || '(候補者名未入力)'}</div>
+          <div class="dh-pos">${escapeHTML(roleLabel)} ${c.position ? '· ' + escapeHTML(c.position) : ''}</div>
+        </div>
+        <div class="dh-musts">
+          <div class="lab">外せない3条件</div>
+          ${c.mustHaves.map((m, i) => `<div>${i + 1}. ${escapeHTML(m) || '<span class="muted">未記入</span>'}</div>`).join('')}
+        </div>
+      </div>
+
+      ${c.questions.map((q, i) => `
+        <div class="qa-block">
+          <div class="qa-q">
+            <div class="qa-q-num">Q${i + 1}</div>
+            <div class="qa-q-text">${escapeHTML(q.q)}</div>
+          </div>
+          <div class="qa-body">
+            <div class="qa-cell fact">
+              <div class="qa-cell-label">
+                <span>Fact</span>
+                <span class="jp">事実 — 何を言ったか</span>
+              </div>
+              <div class="qa-cell-hint">候補者の発言・経験・数字。固有名詞や具体例を残す</div>
+              <textarea data-qidx="${i}" data-key="fact" placeholder="候補者が話した具体的な事実・経験・数字…">${escapeHTML(q.fact)}</textarea>
+            </div>
+            <div class="qa-cell imp">
+              <div class="qa-cell-label">
+                <span>Impression</span>
+                <span class="jp">印象 — 自分が感じたこと</span>
+              </div>
+              <div class="qa-cell-hint">空気感・話し方・違和感・好感など、自分の主観</div>
+              <textarea data-qidx="${i}" data-key="impression" placeholder="自分が感じた印象・空気感・違和感…">${escapeHTML(q.impression)}</textarea>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+
+      <div class="rev-block">
+        <div class="rev-head">
+          <div>
+            <div class="rev-title">候補者からの逆質問</div>
+            <div class="rev-sub">何を気にしているかが、その人の関心の所在を映す</div>
+          </div>
+        </div>
+        <textarea id="rev-q" placeholder="候補者からの質問を時系列で記録…">${escapeHTML(c.reverseQuestions)}</textarea>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn ghost" onclick="setChapter(1)">
+          ← 設計に戻る
+        </button>
+        <button class="btn shu" onclick="setChapter(3)">
+          評価へ進む <svg><use href="#ic-arrow-right"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  // バインド
+  document.querySelectorAll('.qa-cell textarea').forEach(t => {
+    t.addEventListener('input', e => {
+      const idx = +e.target.dataset.qidx;
+      const key = e.target.dataset.key;
+      updateQA(idx, key, e.target.value);
+    });
+  });
+  document.getElementById('rev-q').addEventListener('input', e => {
+    updateCurrent(c => { c.reverseQuestions = e.target.value; });
+  });
+}
+
+function renderChapter3() {
+  const c = getCurrent();
+  const body = document.getElementById('chapter-body');
+  const total = Object.values(c.scores).reduce((a, b) => a + b, 0);
+  const factCount = c.questions.filter(q => q.fact && q.fact.trim()).length;
+  const biasItems = getBiasItems(c);
+  const universalCount = BIAS_CHECKS.length;
+  const allChecked = biasItems.length > 0 && biasItems.every((_, i) => isBiasChecked(c, i));
+  const score4plus = Object.values(c.scores).filter(v => v >= 4).length;
+  const showWarn = score4plus >= 3 && !allChecked;
+
+  body.innerHTML = `
+    <div class="chapter active">
+      <!-- 5軸スコア -->
+      <div class="score-grid">
+        ${SCORE_AXES.map((ax, i) => `
+          <div class="score-axis">
+            <div class="sa-head">
+              <span class="sa-num">${String(i + 1).padStart(2, '0')}</span>
+              <span class="sa-name">${ax.name}<small>${ax.en}</small></span>
+              <span class="sa-score ${c.scores[ax.id] === 0 ? 'empty' : ''}">${c.scores[ax.id] || '-'}</span>
+            </div>
+            <div class="sa-desc">${ax.desc}</div>
+            <div class="sa-scale">
+              ${[1, 2, 3, 4, 5].map(n => `
+                <button class="sa-scale-btn ${c.scores[ax.id] === n ? 'selected' : ''}" onclick="setScore('${ax.id}', ${n})">${n}</button>
+              `).join('')}
+            </div>
+            <textarea class="sa-evidence" data-axis="${ax.id}" placeholder="このスコアの根拠を、事実欄から拾って書く…">${escapeHTML(c.scoreEvidence[ax.id] || '')}</textarea>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- スコア集計 -->
+      <div class="score-summary">
+        <div class="score-bars">
+          ${SCORE_AXES.map(ax => `
+            <div class="score-bar-row">
+              <div class="lab">${ax.name}</div>
+              <div class="score-bar-track">
+                <div class="score-bar-fill" style="width:${(c.scores[ax.id] / 5) * 100}%"></div>
+              </div>
+              <div class="val">${c.scores[ax.id] || '-'}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="score-total">
+          <div class="score-total-lab">Total</div>
+          <div class="score-total-val">${total}<span class="max">/25</span></div>
+          <div class="score-total-note">事実記録: ${factCount} / ${c.questions.length} 問</div>
+        </div>
+      </div>
+
+      <!-- 印象偏向自己チェック -->
+      <div class="bias-block">
+        <div class="bias-head">
+          <span class="bias-num">06</span>
+          <span class="bias-title">印象偏向 自己チェック</span>
+        </div>
+        <div class="bias-lead">
+          人当たりの良い候補者ほど、印象に流されやすい。判定の前に必ず通す。
+        </div>
+        <div class="bias-list">
+          ${biasItems.map((t, i) => {
+            const isCategory = i >= universalCount;
+            return `
+            <div class="bias-row ${isBiasChecked(c, i) ? 'checked' : ''}" onclick="toggleBias(${i})">
+              <div class="bias-checkbox"><svg><use href="#ic-check"/></svg></div>
+              <div class="bias-text">${t}${isCategory ? ' <small style="color:var(--taisha-deep);font-weight:600;margin-left:4px">[職種別]</small>' : ''}</div>
+            </div>
+          `;
+          }).join('')}
+        </div>
+        <div class="bias-warn ${showWarn ? 'visible' : ''}">
+          <svg><use href="#ic-warn"/></svg>
+          高評価が3項目以上付いています。チェックを全て通してから判定してください。
+        </div>
+      </div>
+
+      <!-- 総合判定 -->
+      <div class="dec-block">
+        <div class="dec-title">
+          <span class="num">07</span> 総合判定
+        </div>
+        <div class="dec-pick">
+          ${DECISIONS.map(d => `
+            <button class="dec-card ${c.decision === d.id ? 'selected ' + d.id : ''}" onclick="setDecision('${d.id}')">
+              <div class="dc-mark">${d.mark}</div>
+              <div class="dc-label">${d.label}</div>
+            </button>
+          `).join('')}
+        </div>
+        <textarea class="dec-memo" id="dec-memo" placeholder="判定の理由・所見・次のアクションを記録…">${escapeHTML(c.memo)}</textarea>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn ghost" onclick="setChapter(2)">
+          ← 対話に戻る
+        </button>
+        <button class="btn" onclick="printSheet()">
+          <svg><use href="#ic-print"/></svg> A4で印刷
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.sa-evidence').forEach(t => {
+    t.addEventListener('input', e => {
+      setEvidence(e.target.dataset.axis, e.target.value);
+    });
+  });
+  document.getElementById('dec-memo').addEventListener('input', e => {
+    updateCurrent(c => { c.memo = e.target.value; });
+    renderSidebar();
+  });
+}
+
+// ============================================================
+// トースト
+// ============================================================
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 2400);
+}
+
+// ============================================================
+// 起動
+// ============================================================
+loadState();
+if (state.candidates.length === 0) {
+  // デモ用シード(初回のみ、すぐ削除可)
+  const demo = makeBlankCandidate();
+  demo.name = '';
+  state.candidates.push(demo);
+  state.currentId = demo.id;
+}
+if (!state.currentId && state.candidates.length > 0) {
+  state.currentId = state.candidates[0].id;
+}
+render();
+</script>
+</body>
+</html>
