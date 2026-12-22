@@ -12,7 +12,7 @@ function load(stored) {
   const el = () => ({ addEventListener() {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, scrollIntoView() {}, style: {}, set innerHTML(v) {}, set textContent(v) {} });
   const ctx = vm.createContext({
     console: { warn() {} },
-    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), key: (i) => [...store.keys()][i], get length() { return store.size; } },
     document: { getElementById: el, querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: {} },
     window: { addEventListener() {} },
     MutationObserver: class { observe() {} },

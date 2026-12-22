@@ -1048,8 +1048,11 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 /* トースト */
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + var(--save-bar-h, 0px));
   left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  text-align: center;
   transform: translateX(-50%) translateY(20px);
   background: var(--sumi);
   color: var(--kami);
@@ -1063,12 +1066,19 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* 保存できていないときの知らせ */
+.save-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: var(--kami); border-top: 3px solid var(--shu-deep); padding: 12px var(--s-3) calc(12px + env(safe-area-inset-bottom)); font: 400 13px/1.7 var(--sans-jp); color: var(--sumi); max-height: 60vh; overflow-y: auto; box-shadow: var(--shadow-paper); }
+.save-bar[hidden] { display: none; }
+.save-bar strong { display: block; color: var(--shu-deep); font-size: 15px; }
+.save-bar .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.save-bar .btn { min-height: 44px; }
+
 /* 印刷専用シート */
 .print-sheet { display: none; }
 
 @media print {
   body { background: #fff; }
-  .side, .head-band, .chapter-tabs, .action-bar, .toast, .modal-back { display: none !important; }
+  .side, .head-band, .chapter-tabs, .action-bar, .toast, .modal-back, .save-bar { display: none !important; }
   .app { grid-template-columns: 1fr; }
   .main { padding: 0; max-width: 100%; }
   .chapter { display: none !important; }
@@ -1239,6 +1249,8 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
 <div class="modal-back" id="modal-back">
   <div class="modal" id="modal-body"></div>
 </div>
+
+<div class="save-bar" id="save-bar" role="alert" hidden></div>
 
 <!-- トースト -->
 <div class="toast" id="toast"></div>
@@ -1423,20 +1435,68 @@ let state = {
   currentId: null,
 };
 
+// 端末の内容との突き合わせ。dirty は手元で直してまだ書けていない記録、removed は消した記録
+const BACKUP_KEY = STORAGE_KEY + '.bak';
+const dirty = new Set(), removed = new Set();
+let lastRaw = null, saveBlocked = false, storageOff = false, backupNoticeClosed = false;
+
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+
+// 読み直すと失われる形の値があるか
+function isLossy(c) {
+  if (!isObj(c)) return true;
+  const texts = ['name', 'position', 'interviewDate', 'interviewerName', 'reverseQuestions', 'memo', 'decision'];
+  return texts.some(k => c[k] != null && typeof c[k] !== 'string') || (c.questions != null && !Array.isArray(c.questions));
+}
+
+function backupKeys() {
+  return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(k => k.startsWith(BACKUP_KEY)).sort();
+}
+
+// 読めないデータは、上書きする前に控えを残す。残せたら true
+function keepBackup(raw) {
+  try {
+    if (!backupKeys().some(k => localStorage.getItem(k) === raw)) {
+      localStorage.setItem(localStorage.getItem(BACKUP_KEY) === null ? BACKUP_KEY : BACKUP_KEY + '-' + Date.now(), raw);
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+// 端末の内容を読む。localStorage に触れないときは例外をそのまま伝える
+function readStored() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  const data = { candidates: [], currentId: null };
+  saveBlocked = false;
+  if (raw === null) return { raw, data };
+  let lossy = true;
+  try {
+    const parsed = JSON.parse(raw);
+    if (isObj(parsed) && Array.isArray(parsed.candidates)) {
+      lossy = parsed.candidates.some(isLossy);
+      const used = new Set();
+      parsed.candidates.forEach((c, i) => {
+        if (!isObj(c)) return;
+        // 番号の欠けと重なりは、何度読んでも同じ番号になるように直す
+        let id = /^[A-Za-z0-9_-]+$/.test(c.id) ? c.id : 'cfix' + i;
+        while (used.has(id)) id += 'x';
+        used.add(id);
+        data.candidates.push(sanitizeCandidate(Object.assign({}, c, { id })));
+      });
+      data.currentId = used.has(parsed.currentId) ? parsed.currentId : null;
+    }
+  } catch (e) { console.warn('読込失敗', e); }
+  if (lossy) saveBlocked = !keepBackup(raw);
+  return { raw, data };
+}
+
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.candidates)) {
-        state = parsed;
-        state.candidates.forEach(migrateCandidate);
-      }
-    }
+    const r = readStored();
+    state = r.data;
+    lastRaw = r.raw;
   } catch (e) {
-    console.warn('読込失敗', e);
-    // 読めないデータは、上書きする前に控えを残す
-    try { localStorage.setItem(STORAGE_KEY + '.bak', localStorage.getItem(STORAGE_KEY)); } catch (x) {}
+    storageOff = true;
   }
 }
 
@@ -1554,12 +1614,72 @@ function migrateCandidate(c) {
   // positionType は互換のため残す(旧JSONの読み戻しでも動くように)
 }
 
+// 端末の内容を手元に取り込む(別のタブで足した・消した記録を失わない)
+function mergeStored(stored) {
+  const byId = new Map(stored.candidates.map(c => [c.id, c]));
+  const mine = state.candidates.map(c => dirty.has(c.id) ? c : byId.get(c.id)).filter(Boolean);
+  const have = new Set(mine.map(c => c.id));
+  state.candidates = stored.candidates.filter(c => !have.has(c.id) && !removed.has(c.id)).concat(mine);
+  if (!getCurrent()) state.currentId = state.candidates[0] ? state.candidates[0].id : null;
+}
+
+function pullStored() {
+  if (localStorage.getItem(STORAGE_KEY) === lastRaw) return;
+  const r = readStored();
+  mergeStored(r.data);
+  lastRaw = r.raw;
+}
+
+// 成否を返す。失敗しても入力は手元に残し、知らせを出し続ける
 function saveState() {
+  let ok = false;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    toast('保存に失敗しました');
+    pullStored();
+    if (!saveBlocked) {
+      const raw = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, raw);
+      lastRaw = raw;
+      dirty.clear();
+      removed.clear();
+      storageOff = false;
+      ok = true;
+    }
+  } catch (e) { console.warn('保存失敗', e); }
+  renderSaveBar();
+  return ok;
+}
+
+function renderSaveBar() {
+  const bar = document.getElementById('save-bar');
+  let backups = [];
+  try { backups = backupKeys(); } catch (e) {}
+  const unsaved = dirty.size > 0;
+  let html = '';
+  if (saveBlocked) html = '<strong>保存を止めています</strong><div>読めない保存データがあり、控えを残せないため、上書きしないようにしています。空き容量を確かめて、もう一度保存してください。</div>';
+  else if (storageOff) html = '<strong>このブラウザでは保存できません</strong><div>プライベートブラウズや、保存を許可しない設定などが考えられます。閉じると入力は消えます。残すには書き出してください。</div>';
+  else if (unsaved) html = '<strong>保存できていません</strong><div>入力はこの画面に残っていますが、閉じると消えます。端末の空き容量を確かめて保存し直すか、書き出して残してください。</div>';
+  else if (backups.length && !backupNoticeClosed) html = '<strong>保存データの一部を読めませんでした</strong><div>元のデータは、このブラウザに残しています。</div>';
+  bar.hidden = !html;
+  if (html) {
+    const buttons = [];
+    if (saveBlocked || storageOff || unsaved) buttons.push('<button type="button" class="btn shu" onclick="retrySave()">もう一度保存する</button>', '<button type="button" class="btn" onclick="exportJSON()">書き出して残す</button>');
+    if (saveBlocked || backups.length) buttons.push('<button type="button" class="btn" onclick="exportBackup()">元のデータを書き出す</button>');
+    if (!(saveBlocked || storageOff || unsaved)) buttons.push('<button type="button" class="btn" onclick="backupNoticeClosed = true; renderSaveBar()">閉じる</button>');
+    const next = html + '<div class="row">' + buttons.join('') + '</div>';
+    if (bar.innerHTML !== next) bar.innerHTML = next; // 打つたびに読み上げ直さない
   }
+  if (document.body.style) {
+    const height = html ? bar.offsetHeight : 0;
+    document.body.style.paddingBottom = height ? height + 'px' : '';
+    document.body.style.setProperty('--save-bar-h', height + 'px');
+  }
+}
+
+function retrySave() {
+  lastRaw = undefined; // 読み直して、控えを残すところからやり直す
+  const ok = saveState();
+  render();
+  toast(ok ? '保存しました' : 'まだ保存できません');
 }
 
 function uid() {
@@ -1608,7 +1728,8 @@ function updateCurrent(fn) {
   if (!c) return;
   fn(c);
   c.updatedAt = new Date().toISOString();
-  saveState();
+  dirty.add(c.id);
+  return saveState();
 }
 
 // ============================================================
@@ -1619,6 +1740,7 @@ function newCandidate() {
   const c = makeBlankCandidate();
   state.candidates.unshift(c);
   state.currentId = c.id;
+  dirty.add(c.id);
   saveState();
   render();
 }
@@ -1632,17 +1754,34 @@ function selectCandidate(id) {
 
 function deleteCandidate(id) {
   if (!confirm('この候補者の記録を削除します。よろしいですか？')) return;
+  const before = { candidates: state.candidates.slice(), currentId: state.currentId, dirty: dirty.has(id) };
+  removed.add(id);
+  dirty.delete(id);
   state.candidates = state.candidates.filter(c => c.id !== id);
   if (state.currentId === id) {
     state.currentId = state.candidates[0]?.id || null;
   }
-  saveState();
+  if (!saveState() && !storageOff) {
+    // 消せていないのに画面から消さない
+    state.candidates = before.candidates;
+    state.currentId = before.currentId;
+    removed.delete(id);
+    if (before.dirty) dirty.add(id);
+    renderSaveBar();
+    render();
+    toast('削除できませんでした。記録は残っています');
+    return;
+  }
   render();
   toast('削除しました');
 }
 
+// 章の切り替えは記録の変更ではないので、更新日時は変えない
 function setChapter(n) {
-  updateCurrent(c => { c.activeChapter = n; });
+  const c = getCurrent();
+  if (!c) return;
+  c.activeChapter = n;
+  saveState();
   render();
 }
 
@@ -1652,12 +1791,12 @@ function regenerateTemplate() {
   if (c.questions.some(q => q.fact || q.impression)) {
     if (!confirm('入力済みの回答メモがあります。質問テンプレを差し替えますか？(回答は失われます)')) return;
   }
-  updateCurrent(cur => {
+  const saved = updateCurrent(cur => {
     cur.questions = buildQuestions(cur.category, cur.level, cur.pmiContext)
       .map(q => ({ q, fact: '', impression: '' }));
   });
   render();
-  toast('質問テンプレを再生成しました');
+  if (saved) toast('質問テンプレを再生成しました');
 }
 
 // カテゴリ/レベル/PMI のいずれかを変えた時の共通処理
@@ -1776,7 +1915,7 @@ function exportJSON(onlyId) {
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = todayISO();
   a.href = url;
   a.download = `interview-kit-${onlyId ? 'one-' : ''}${stamp}.json`;
   document.body.appendChild(a);
@@ -1784,6 +1923,20 @@ function exportJSON(onlyId) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   toast('書き出しました。ファイルには個人情報が入っています');
+}
+
+// 控えを残せず上書きを止めているときは、元の内容そのものも持ち出せるようにする
+function exportBackup() {
+  (saveBlocked ? [STORAGE_KEY] : []).concat(backupKeys()).forEach((k, i) => {
+    const url = URL.createObjectURL(new Blob([localStorage.getItem(k)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `interview-kit-original-${i + 1}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
 }
 
 function importJSON(ev) {
@@ -1796,13 +1949,26 @@ function importJSON(ev) {
       if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('面接官の手帖の書き出しファイルではありません');
       const incoming = parsed.candidates.filter(c => c && typeof c === 'object').map(sanitizeCandidate).filter(c => !isBlank(c));
       if (!incoming.length) throw new Error('読み込める記録がありません');
+      try { pullStored(); } catch (x) {}
+      const before = { candidates: state.candidates.slice(), currentId: state.currentId, dirty: new Set(dirty) };
       const r = mergeCandidates(state.candidates, incoming, c => confirm(
         `「${c.name || '名前未記入'}」の記録に、面接官名が空で内容の違うものがあります。\n\nOK: 更新日時の新しいほうだけを残す\nキャンセル: 両方とも残す`));
       state.candidates = r.candidates;
+      r.candidates.filter(c => !before.candidates.includes(c)).forEach(c => dirty.add(c.id));
       if (!state.currentId && r.candidates.length) state.currentId = r.candidates[0].id;
-      saveState();
+      const saved = saveState();
+      if (!saved && !storageOff) {
+        state.candidates = before.candidates;
+        state.currentId = before.currentId;
+        dirty.clear();
+        before.dirty.forEach(id => dirty.add(id));
+        renderSaveBar();
+        render();
+        toast('読み込めませんでした。端末に保存できないため、今の記録は変えていません');
+        return;
+      }
       showCompare();
-      toast(`追加 ${r.added}件、更新 ${r.updated}件`);
+      toast(saved ? `追加 ${r.added}件、更新 ${r.updated}件` : `追加 ${r.added}件、更新 ${r.updated}件(保存はできていません)`);
     } catch (err) {
       toast('読み込み失敗: ' + err.message);
     }
@@ -1814,10 +1980,19 @@ function importJSON(ev) {
 function confirmReset() {
   if (!confirm('全候補者データを削除します。元に戻せません。よろしいですか？')) return;
   if (!confirm('本当に全削除して良いですか？(2回目の確認)')) return;
+  try {
+    backupKeys().forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {
+    if (!storageOff) { toast('削除できませんでした。ブラウザの設定を確かめてください'); return; }
+  }
   state = { candidates: [], currentId: null };
-  saveState();
-  try { localStorage.removeItem(STORAGE_KEY + '.bak'); } catch (e) {}
+  lastRaw = null;
+  saveBlocked = false;
+  dirty.clear();
+  removed.clear();
   render();
+  renderSaveBar();
   toast('全データを削除しました');
 }
 
@@ -1952,7 +2127,7 @@ function showCompare() {
 
 function daysSince(iso) {
   const t = Date.parse(iso + 'T00:00:00');
-  return Number.isNaN(t) ? null : Math.max(0, Math.floor((Date.parse(todayISO() + 'T00:00:00') - t) / 86400000));
+  return Number.isNaN(t) ? null : Math.max(0, Math.round((Date.parse(todayISO() + 'T00:00:00') - t) / 86400000));
 }
 
 function hasContent(c) {
@@ -2455,6 +2630,31 @@ function toast(msg) {
 }
 
 // ============================================================
+// 別のタブの変更
+// ============================================================
+let composing = false, syncLater = false;
+function syncFromStorage() {
+  if (composing) { syncLater = true; return; } // 日本語の変換中は描き直さない
+  try { pullStored(); } catch (e) { return; }
+  const el = document.activeElement;
+  const caret = el && typeof el.selectionStart === 'number' ? [el.selectionStart, el.selectionEnd] : null;
+  keepFocus(render);
+  const now = document.activeElement;
+  if (caret && now && typeof now.setSelectionRange === 'function') { try { now.setSelectionRange(caret[0], caret[1]); } catch (e) {} }
+  renderSaveBar();
+}
+window.addEventListener('storage', e => { if (e.key === null || e.key === STORAGE_KEY) syncFromStorage(); });
+window.addEventListener('pageshow', e => { if (e.persisted) syncFromStorage(); });
+document.addEventListener('compositionstart', () => { composing = true; });
+document.addEventListener('compositionend', () => {
+  composing = false;
+  if (syncLater) { syncLater = false; setTimeout(syncFromStorage, 0); }
+});
+window.addEventListener('beforeunload', e => {
+  if (state.candidates.some(c => dirty.has(c.id) && !isBlank(c))) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ============================================================
 // 起動
 // ============================================================
 loadState();
@@ -2469,6 +2669,7 @@ if (!state.currentId && state.candidates.length > 0) {
   state.currentId = state.candidates[0].id;
 }
 render();
+renderSaveBar();
 </script>
 </body>
 </html>
