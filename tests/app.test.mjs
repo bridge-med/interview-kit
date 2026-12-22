@@ -57,3 +57,51 @@ test('テンプレを入れ替えても、回答は失われない', () => {
   const r = load().run(`mergeQuestions([{q:'A',fact:'fa',impression:''},{q:'B',fact:'fb',impression:''},{q:'C',fact:'',impression:''}],['B','D'])`);
   assert.deepEqual(r.map((x) => [x.q, x.fact]), [['B', 'fb'], ['D', ''], ['A', 'fa']]);
 });
+
+test('配布したシートを2人が採点して戻しても、両方残る(人事→2人→人事)', () => {
+  const hr = load();
+  hr.run(`state.candidates=[Object.assign(makeBlankCandidate(),{id:'s1',name:'架空 花子',position:'主任',updatedAt:'1'}), Object.assign(makeBlankCandidate(),{id:'blank',updatedAt:'1'})]; state.currentId='s1'`);
+  const sheet = hr.run(`exportData('s1')`);
+  assert.deepEqual(sheet.candidates.map((c) => c.id), ['s1']);
+  const score = (who, n, at) => {
+    const app = load();
+    app.run(`state.candidates = mergeCandidates([], ${JSON.stringify(sheet.candidates)}.map(sanitizeCandidate)).candidates`);
+    app.run(`Object.assign(state.candidates[0], {interviewerName:'${who}', updatedAt:'${at}'}); state.candidates[0].scores.skill=${n}`);
+    return app.run(`exportData()`).candidates;
+  };
+  const a = score('面接官A', 2, '2');
+  const b = score('面接官B', 5, '3');
+  const back = (list) => `state.candidates = mergeCandidates(state.candidates, ${JSON.stringify(list)}.map(sanitizeCandidate)).candidates`;
+  hr.run(back(a)); hr.run(back(b));
+  const records = () => hr.run(`state.candidates.filter(c => !isBlank(c)).map(c => [c.interviewerName, c.scores.skill])`);
+  assert.deepEqual(records(), [['面接官A', 2], ['面接官B', 5]]);
+  // 同じ面接官の読み直しは更新、配布シートの読み直しは何も変えない
+  b[0].scores.skill = 4; b[0].updatedAt = '4';
+  hr.run(back(b)); hr.run(back(a)); hr.run(back(sheet.candidates));
+  assert.deepEqual(records(), [['面接官A', 2], ['面接官B', 4]]);
+  assert.equal(hr.run(`groupByCandidate(state.candidates.filter(c => !isBlank(c))).length`), 1);
+});
+
+test('面接官名が空のまま内容が食い違えば確認し、既定では両方残す', () => {
+  const app = load();
+  const code = (ask) => `(() => { let asked = 0; const c = (n, at) => sanitizeCandidate({id:'x', name:'架空', scores:{skill:n}, updatedAt: at, category:'other', level:'staff'});
+    const r = mergeCandidates([c(2,'1')], [c(5,'2')], () => { asked++; return ${ask}; }); return [asked, r.candidates.map(x => x.scores.skill)]; })()`;
+  assert.deepEqual(app.run(code(false)), [1, [2, 5]]);
+  assert.deepEqual(app.run(code(true)), [1, [5]]);
+});
+
+test('中身のない記録は、書き出しに入れない', () => {
+  const app = load();
+  app.run(`state.candidates=[Object.assign(makeBlankCandidate(),{interviewerName:'面接官A'})]`);
+  assert.equal(app.run(`exportData().candidates.length`), 0);
+});
+
+test('同じ氏名でも応募ポジションが違えば分ける。職種は決まった値だけ', () => {
+  const app = load();
+  assert.equal(app.run(`groupByCandidate([{id:'1',name:'架空',position:'看護師'},{id:'2',name:'架空',position:'医事'}]).length`), 2);
+  assert.equal(app.run(`sanitizeCandidate({id:'a',category:'__proto__',level:'<i>'}).category`), 'other');
+});
+
+test('聞かないことに、労働組合の加入状況と学生運動を含む', () => {
+  assert.match(html, /労働組合\(加入状況や活動歴など\)、学生運動などの社会運動/);
+});

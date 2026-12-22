@@ -1166,6 +1166,7 @@ button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, a:fo
 .muted { color: var(--sumi-3); }
 .tiny { font-size: 11px; }
 hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 0; }
+  @media (max-width: 768px) { .h-meta .btn { min-height: 44px; } }
 </style>
 </head>
 
@@ -1359,7 +1360,7 @@ const FAIR_HIRING_HTML = `
       <dt>本人に責任のないこと</dt>
       <dd>本籍・出生地、住宅の状況、家族(職業・続柄・健康・病歴・地位・学歴・収入・資産など)、生活環境・家庭環境</dd>
       <dt>本来自由であるべきこと(思想・信条)</dt>
-      <dd>宗教、人生観・生活信条、思想、購読新聞・雑誌・愛読書、支持政党、尊敬する人物、労働組合や社会運動の活動歴</dd>
+      <dd>宗教、人生観・生活信条、思想、購読新聞・雑誌・愛読書、支持政党、尊敬する人物、労働組合(加入状況や活動歴など)、学生運動などの社会運動</dd>
     </dl>
     <p>ほかに、身元調査、合理的に必要のない健康診断、適性・能力に関係のない事項を含む応募書類の使用も挙げられています。挙げられた事項に限りません。質問を足したり、深掘りしたりするときも、求人の職務に必要な適性・能力に絞ってください。</p>
     <p>出典: <a href="https://kouseisaiyou.mhlw.go.jp/consider.html" target="_blank" rel="noopener">厚生労働省 公正採用選考特設サイト「採用選考時に配慮すべき事項」</a>(2026-12-22 確認)</p>
@@ -1456,26 +1457,68 @@ function sanitizeCandidate(raw) {
   });
   c.scores = scores;
   c.scoreEvidence = evidence;
+  if (!JOB_CATEGORIES.some(j => j.id === c.category)) c.category = 'other';
+  if (!LEVEL_TYPES.some(l => l.id === c.level)) c.level = 'staff';
+  c.pmiContext = c.pmiContext === true;
+  c.biasChecks = (Array.isArray(c.biasChecks) ? c.biasChecks : []).map(v => v === true);
+  c.activeChapter = [1, 2, 3].includes(c.activeChapter) ? c.activeChapter : 1;
   return c;
 }
 
-// 読み込みは追加。今ある記録は消さず、同じ記録は更新日時の新しいほうを残す
-function mergeCandidates(current, incoming) {
+// 書き出し・読み込みで除く、何も書いていない記録(面接官名と日付だけのものも含む)
+function hasEvaluation(c) {
+  return Boolean(c.memo || c.decision || Object.values(c.scores || {}).some(Boolean)
+    || Object.values(c.scoreEvidence || {}).some(Boolean) || (c.questions || []).some(q => q.fact || q.impression));
+}
+function isBlank(c) {
+  return !(hasEvaluation(c) || c.name || c.position || c.reverseQuestions || (c.mustHaves || []).some(Boolean));
+}
+
+// 読み込みは追加。今ある記録は消さない。
+// 同じシートを配ると id が同じになるので、面接官名が違えば別の記録として両方残す。
+// 同じ面接官の読み直しは、更新日時の新しいほうを残す。
+// 面接官名が空のまま内容が食い違うときは askOverwrite に聞く(聞けなければ両方残す)。
+function mergeCandidates(current, incoming, askOverwrite) {
   const out = current.slice();
   let added = 0, updated = 0;
+  const noSpace = v => String(v || '').replace(/[\s\u3000]+/g, '');
+  const root = id => String(id).replace(/-iv[a-z0-9]+$/, '');
+  const hash = v => { let h = 5381; for (const ch of v) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  const body = c => JSON.stringify([c.scores, c.scoreEvidence, (c.questions || []).map(q => [q.fact, q.impression]), c.memo, c.decision]);
+  const newer = (a, b) => String(a.updatedAt) > String(b.updatedAt);
+  const replace = (i, c) => { out[i] = Object.assign({}, c, { id: out[i].id }); updated++; };
+  const addAs = (c, mark) => {
+    let id = out.some(x => x.id === c.id) ? `${root(c.id)}-iv${hash(mark)}` : c.id;
+    while (out.some(x => x.id === id)) id += 'x';
+    out.push(Object.assign({}, c, { id })); added++;
+  };
   incoming.forEach(c => {
-    const i = out.findIndex(x => x.id === c.id);
-    if (i < 0) { out.push(c); added++; }
-    else if (String(c.updatedAt) > String(out[i].updatedAt)) { out[i] = c; updated++; }
+    const family = out.map((x, i) => i).filter(i => root(out[i].id) === root(c.id));
+    if (!family.length) { out.push(c); added++; return; }
+    const who = noSpace(c.interviewerName);
+    const same = family.find(i => noSpace(out[i].interviewerName) === who && (who || body(out[i]) === body(c)));
+    if (same !== undefined) { if (newer(c, out[same])) replace(same, c); return; }
+    // まだ誰も採点していない配布用シートには、返ってきた記録をそのまま入れる
+    const sheet = family.find(i => !noSpace(out[i].interviewerName) && !hasEvaluation(out[i]));
+    if (sheet !== undefined) {
+      if (hasEvaluation(c) || who || newer(c, out[sheet])) replace(sheet, c);
+      return;
+    }
+    // 配布用シートの読み直しは、採点済みの記録を増やしも消しもしない
+    if (!who && !hasEvaluation(c)) return;
+    const unnamed = family.find(i => !who || !noSpace(out[i].interviewerName));
+    if (unnamed !== undefined && askOverwrite && askOverwrite(c)) { if (newer(c, out[unnamed])) replace(unnamed, c); return; }
+    addAs(c, who || body(c));
   });
   return { candidates: out, added, updated };
 }
 
-// 同じ氏名(空白の違いは無視)の記録をまとめ、面接官ごとに並べる
+// 同じ氏名と応募ポジション(空白の違いは無視)の記録をまとめ、面接官ごとに並べる
 function groupByCandidate(list) {
   const groups = new Map();
+  const noSpace = v => String(v || '').replace(/[\s\u3000]+/g, '');
   list.forEach(c => {
-    const key = (c.name || '').replace(/[\s\u3000]+/g, '') || c.id;
+    const key = noSpace(c.name) ? noSpace(c.name) + '\n' + noSpace(c.position) : c.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(c);
   });
@@ -1634,20 +1677,20 @@ function setCategory(catId) {
     cur.category = catId;
     // 職種が変わると追加バイアスチェック項目も入れ替わるので、追加分の状態はリセット
     cur.biasChecks = (cur.biasChecks || []).slice(0, BIAS_CHECKS.length);
-  })) render();
+  })) keepFocus(render);
 }
 
 function setLevel(lvId) {
   const c = getCurrent();
   if (!c) return;
   if (c.level === lvId) return;
-  if (applyTemplateChange(c, cur => { cur.level = lvId; })) render();
+  if (applyTemplateChange(c, cur => { cur.level = lvId; })) keepFocus(render);
 }
 
 function togglePMI() {
   const c = getCurrent();
   if (!c) return;
-  if (applyTemplateChange(c, cur => { cur.pmiContext = !cur.pmiContext; })) render();
+  if (applyTemplateChange(c, cur => { cur.pmiContext = !cur.pmiContext; })) keepFocus(render);
 }
 
 function addQuestion() {
@@ -1674,9 +1717,20 @@ function updateQA(idx, key, val) {
   updateCurrent(c => { c.questions[idx][key] = val; });
 }
 
+// 画面を描き直しても、キーボードで操作していた場所を保つ
+function keepFocus(redraw) {
+  const pick = () => [...document.querySelectorAll('#main button, #main input, #main textarea, #main select, #main .pmi-toggle, #main .bias-row')];
+  const i = pick().indexOf(document.activeElement);
+  redraw();
+  if (i < 0) return;
+  markPickable();
+  const el = pick()[i];
+  if (el) el.focus({ preventScroll: true });
+}
+
 function setScore(axis, val) {
   updateCurrent(c => { c.scores[axis] = val; });
-  renderChapter3();
+  keepFocus(renderChapter3);
 }
 
 function setEvidence(axis, val) {
@@ -1699,25 +1753,32 @@ function toggleBias(idx) {
     while (c.biasChecks.length < items.length) c.biasChecks.push(false);
     c.biasChecks[idx] = !c.biasChecks[idx];
   });
-  renderChapter3();
+  keepFocus(renderChapter3);
 }
 
 function setDecision(id) {
   updateCurrent(c => { c.decision = id; });
-  render();
+  keepFocus(render);
 }
 
 // ============================================================
 // JSON 入出力
 // ============================================================
-function exportJSON() {
-  const data = JSON.stringify(state, null, 2);
+function exportData(onlyId) {
+  const list = state.candidates.filter(c => !isBlank(c) && (!onlyId || c.id === onlyId));
+  return { candidates: list, currentId: list.some(c => c.id === state.currentId) ? state.currentId : (list[0] ? list[0].id : null) };
+}
+
+function exportJSON(onlyId) {
+  const out = exportData(onlyId);
+  if (!out.candidates.length) { toast('書き出す記録がありません。氏名などを入れてから書き出してください'); return; }
+  const data = JSON.stringify(out, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const stamp = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `interview-kit-${stamp}.json`;
+  a.download = `interview-kit-${onlyId ? 'one-' : ''}${stamp}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1733,7 +1794,10 @@ function importJSON(ev) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('面接官の手帖の書き出しファイルではありません');
-      const r = mergeCandidates(state.candidates, parsed.candidates.filter(c => c && typeof c === 'object').map(sanitizeCandidate));
+      const incoming = parsed.candidates.filter(c => c && typeof c === 'object').map(sanitizeCandidate).filter(c => !isBlank(c));
+      if (!incoming.length) throw new Error('読み込める記録がありません');
+      const r = mergeCandidates(state.candidates, incoming, c => confirm(
+        `「${c.name || '名前未記入'}」の記録に、面接官名が空で内容の違うものがあります。\n\nOK: 更新日時の新しいほうだけを残す\nキャンセル: 両方とも残す`));
       state.candidates = r.candidates;
       if (!state.currentId && r.candidates.length) state.currentId = r.candidates[0].id;
       saveState();
@@ -1752,6 +1816,7 @@ function confirmReset() {
   if (!confirm('本当に全削除して良いですか？(2回目の確認)')) return;
   state = { candidates: [], currentId: null };
   saveState();
+  try { localStorage.removeItem(STORAGE_KEY + '.bak'); } catch (e) {}
   render();
   toast('全データを削除しました');
 }
@@ -1920,7 +1985,7 @@ function renderCompare() {
       <h2 class="h-title">比較</h2>
       <div class="h-meta"><button class="btn" onclick="printSheet()">比較表を印刷</button></div>
     </div>
-    <p class="cmp-lead">同じ氏名の記録をまとめています。複数の面接官で比べるときは、それぞれが自分の端末で採点してから書き出し、1台で読み込んでください。</p>
+    <p class="cmp-lead">氏名と応募ポジションが同じ記録をまとめています。複数の面接官で比べるときは、候補者を開いて「この候補者だけ書き出す」で渡し、各自の端末で読み込んで面接官名を入れて採点し、書き出してもらった分をこの端末で読み込んでください。</p>
     ${state.candidates.some(hasContent) ? compareHTML(false) : '<p class="cmp-lead">記録がまだありません。</p>'}
   `;
 }
@@ -1974,6 +2039,7 @@ function renderMain() {
       <div class="h-meta">
         <span>面接日: <strong>${escapeHTML(c.interviewDate)}</strong></span>
         <span>面接官: <strong>${escapeHTML(c.interviewerName) || '-'}</strong></span>
+        <button class="btn ghost sm" onclick="exportJSON('${c.id}')">この候補者だけ書き出す</button>
         <button class="btn ghost sm" onclick="deleteCandidate('${c.id}')">
           <svg><use href="#ic-trash"/></svg> この候補者を削除
         </button>
@@ -2033,7 +2099,7 @@ function renderChapter1() {
           </div>
           <div class="fld">
             <label class="fld-label"><span>Interviewer</span><span class="jp">面接官名</span></label>
-            <input type="text" id="f-interviewer" value="${escapeHTML(c.interviewerName)}" placeholder="例) 橋本 渉">
+            <input type="text" id="f-interviewer" value="${escapeHTML(c.interviewerName)}" placeholder="例) 架空 次郎">
           </div>
 
           <hr class="sep">
