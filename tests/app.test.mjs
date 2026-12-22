@@ -49,7 +49,7 @@ test('読み込んだ値は、画面に差し込める形にそろえる', () =>
 
 test('同じ氏名をまとめ、2点以上ひらいた軸を示す', () => {
   const app = load();
-  assert.equal(app.run(`groupByCandidate([{id:'1',name:'架空 花子'},{id:'2',name:'架空花子'},{id:'3',name:''},{id:'4',name:''}]).length`), 3);
+  assert.equal(app.run(`groupByCandidate([{id:'1',name:'架空 花子',interviewerName:'A'},{id:'2',name:'架空花子',interviewerName:'B'},{id:'3',name:''},{id:'4',name:''}]).length`), 3);
   assert.deepEqual(app.run(`splitAxes([{scores:{skill:2,culture:3,resilience:0}},{scores:{skill:4,culture:4,resilience:5}}])`), ['skill']);
 });
 
@@ -82,12 +82,21 @@ test('配布したシートを2人が採点して戻しても、両方残る(人
   assert.equal(hr.run(`groupByCandidate(state.candidates.filter(c => !isBlank(c))).length`), 1);
 });
 
-test('面接官名が空のまま内容が食い違えば確認し、既定では両方残す', () => {
+test('面接官名が空のまま内容が食い違えば、聞かずに両方残す', () => {
   const app = load();
-  const code = (ask) => `(() => { let asked = 0; const c = (n, at) => sanitizeCandidate({id:'x', name:'架空', scores:{skill:n}, updatedAt: at, category:'other', level:'staff'});
-    const r = mergeCandidates([c(2,'1')], [c(5,'2')], () => { asked++; return ${ask}; }); return [asked, r.candidates.map(x => x.scores.skill)]; })()`;
-  assert.deepEqual(app.run(code(false)), [1, [2, 5]]);
-  assert.deepEqual(app.run(code(true)), [1, [5]]);
+  const r = app.run(`(() => { const c = (n, at) => sanitizeCandidate({id:'x', name:'架空', scores:{skill:n}, updatedAt: at, category:'other', level:'staff'});
+    const r = mergeCandidates([c(5,'1')], [c(1,'2')]); const again = mergeCandidates(r.candidates, [c(1,'2')]);
+    return [r.candidates.map(x => x.scores.skill), r.kept, again.candidates.length]; })()`);
+  assert.deepEqual(r, [[5, 1], 1, 2]);
+});
+
+test('同じ氏名でも、別々に作られ面接官が重なる記録は分ける', () => {
+  const app = load();
+  const g = (list) => app.run(`groupByCandidate(${JSON.stringify(list)}).map(g => g.map(r => r.id))`);
+  const c = (id, interviewerName) => ({ id, name: '架空', position: '主任', interviewerName });
+  assert.deepEqual(g([c('a', 'X'), c('b', 'X')]), [['a'], ['b']]);
+  assert.deepEqual(g([c('a', 'X'), c('a-iv1', 'Y'), c('b', 'X'), c('b-iv2', 'Y')]), [['a', 'a-iv1'], ['b', 'b-iv2']]);
+  assert.deepEqual(g([c('a', 'X'), c('b', 'Y')]), [['a', 'b']]);
 });
 
 test('中身のない記録は、書き出しに入れない', () => {

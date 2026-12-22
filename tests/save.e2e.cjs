@@ -88,6 +88,15 @@ const cases = {
     assert.equal(await a.page.inputValue('#f-pos'), '病棟X看護師');
     assert.equal(await a.page.locator('.cand-item:has-text("架空 二郎")').count(), 1);
   },
+  '面接官名が空の2人分を読み込んでも、確認を既定で進めて評価が消えない': async () => {
+    const { page } = await open();
+    const file = (skill, at) => ({ name: skill + '.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ candidates: [{ id: 's1', name: '架空 花子', scores: { skill }, updatedAt: at }] })) });
+    for (const [n, at] of [[5, '1'], [1, '2']]) { await page.setInputFiles('#import-file', file(n, at)); await page.waitForTimeout(200); }
+    assert.deepEqual((await stored(page)).candidates.filter(c => c.name).map(c => c.scores.skill).sort(), [1, 5]);
+    // 同じシートから出た記録は、同じ候補者として1つの表に並ぶ
+    assert.equal(await page.locator('.cmp').count(), 1);
+    assert.equal(await page.locator('.cmp tbody tr').count(), 2);
+  },
   '壊れた保存データ: 形の違うJSONも控えを残し、画面は開く': async () => {
     for (const raw of ['{"candidates":', 'null', '{"candidates":"x"}', '{"candidates":[null,{"id":"a","name":"架空"}]}']) {
       const { page, errors, ctx } = await open();

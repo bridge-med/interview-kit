@@ -1537,23 +1537,25 @@ function isBlank(c) {
 // 読み込みは追加。今ある記録は消さない。
 // 同じシートを配ると id が同じになるので、面接官名が違えば別の記録として両方残す。
 // 同じ面接官の読み直しは、更新日時の新しいほうを残す。
-// 面接官名が空のまま内容が食い違うときは askOverwrite に聞く(聞けなければ両方残す)。
-function mergeCandidates(current, incoming, askOverwrite) {
+// 面接官名が空のまま内容が食い違うときは、どちらも消さずに両方残す。
+const noSpace = v => String(v || '').replace(/[\s\u3000]+/g, '');
+// 読み込みで分けて残した記録は、元の番号に -iv と目印を付けている
+const rootId = id => String(id).replace(/-iv[a-z0-9]+x*$/, '');
+
+function mergeCandidates(current, incoming) {
   const out = current.slice();
-  let added = 0, updated = 0;
-  const noSpace = v => String(v || '').replace(/[\s\u3000]+/g, '');
-  const root = id => String(id).replace(/-iv[a-z0-9]+$/, '');
+  let added = 0, updated = 0, kept = 0;
   const hash = v => { let h = 5381; for (const ch of v) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
   const body = c => JSON.stringify([c.scores, c.scoreEvidence, (c.questions || []).map(q => [q.fact, q.impression]), c.memo, c.decision]);
   const newer = (a, b) => String(a.updatedAt) > String(b.updatedAt);
   const replace = (i, c) => { out[i] = Object.assign({}, c, { id: out[i].id }); updated++; };
   const addAs = (c, mark) => {
-    let id = out.some(x => x.id === c.id) ? `${root(c.id)}-iv${hash(mark)}` : c.id;
+    let id = out.some(x => x.id === c.id) ? `${rootId(c.id)}-iv${hash(mark)}` : c.id;
     while (out.some(x => x.id === id)) id += 'x';
     out.push(Object.assign({}, c, { id })); added++;
   };
   incoming.forEach(c => {
-    const family = out.map((x, i) => i).filter(i => root(out[i].id) === root(c.id));
+    const family = out.map((x, i) => i).filter(i => rootId(out[i].id) === rootId(c.id));
     if (!family.length) { out.push(c); added++; return; }
     const who = noSpace(c.interviewerName);
     const same = family.find(i => noSpace(out[i].interviewerName) === who && (who || body(out[i]) === body(c)));
@@ -1566,23 +1568,39 @@ function mergeCandidates(current, incoming, askOverwrite) {
     }
     // 配布用シートの読み直しは、採点済みの記録を増やしも消しもしない
     if (!who && !hasEvaluation(c)) return;
-    const unnamed = family.find(i => !who || !noSpace(out[i].interviewerName));
-    if (unnamed !== undefined && askOverwrite && askOverwrite(c)) { if (newer(c, out[unnamed])) replace(unnamed, c); return; }
+    if (family.some(i => !who || !noSpace(out[i].interviewerName))) kept++;
     addAs(c, who || body(c));
   });
-  return { candidates: out, added, updated };
+  return { candidates: out, added, updated, kept };
 }
 
-// 同じ氏名と応募ポジション(空白の違いは無視)の記録をまとめ、面接官ごとに並べる
+// 同じ氏名と応募ポジション(空白の違いは無視)の記録をまとめ、面接官ごとに並べる。
+// 同じ氏名でも、別々に作られた記録で面接官が重なるものは、別の人かもしれないので分ける
 function groupByCandidate(list) {
-  const groups = new Map();
-  const noSpace = v => String(v || '').replace(/[\s\u3000]+/g, '');
+  const byName = new Map();
   list.forEach(c => {
     const key = noSpace(c.name) ? noSpace(c.name) + '\n' + noSpace(c.position) : c.id;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(c);
+    if (!byName.has(key)) byName.set(key, new Map());
+    const roots = byName.get(key);
+    if (!roots.has(rootId(c.id))) roots.set(rootId(c.id), []);
+    roots.get(rootId(c.id)).push(c);
   });
-  return [...groups.values()];
+  const groups = [];
+  byName.forEach(roots => {
+    const clusters = [];
+    roots.forEach(records => {
+      const who = records.map(r => noSpace(r.interviewerName));
+      const found = clusters.find(g => !g.some(r => who.includes(noSpace(r.interviewerName))));
+      if (found) found.push(...records);
+      else clusters.push(records.slice());
+    });
+    clusters.forEach(g => {
+      g.divided = clusters.length > 1;
+      g.joined = new Set(g.map(r => rootId(r.id))).size > 1;
+      groups.push(g);
+    });
+  });
+  return groups;
 }
 
 // 面接官の間で 2 点以上ひらいた軸(未採点は比べない)
@@ -1922,7 +1940,8 @@ function exportJSON(onlyId) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast('書き出しました。ファイルには個人情報が入っています');
+  const unnamed = out.candidates.some(c => hasEvaluation(c) && !String(c.interviewerName || '').trim());
+  toast('書き出しました。ファイルには個人情報が入っています' + (unnamed ? '。面接官名が空の記録があります。複数人で比べるときは名前を入れてください' : ''));
 }
 
 // 控えを残せず上書きを止めているときは、元の内容そのものも持ち出せるようにする
@@ -1951,8 +1970,8 @@ function importJSON(ev) {
       if (!incoming.length) throw new Error('読み込める記録がありません');
       try { pullStored(); } catch (x) {}
       const before = { candidates: state.candidates.slice(), currentId: state.currentId, dirty: new Set(dirty) };
-      const r = mergeCandidates(state.candidates, incoming, c => confirm(
-        `「${c.name || '名前未記入'}」の記録に、面接官名が空で内容の違うものがあります。\n\nOK: 更新日時の新しいほうだけを残す\nキャンセル: 両方とも残す`));
+      const r = mergeCandidates(state.candidates, incoming);
+      const note = r.kept ? `。面接官名が空で内容の違う記録は、両方残しました` : '';
       state.candidates = r.candidates;
       r.candidates.filter(c => !before.candidates.includes(c)).forEach(c => dirty.add(c.id));
       if (!state.currentId && r.candidates.length) state.currentId = r.candidates[0].id;
@@ -1968,7 +1987,7 @@ function importJSON(ev) {
         return;
       }
       showCompare();
-      toast(saved ? `追加 ${r.added}件、更新 ${r.updated}件` : `追加 ${r.added}件、更新 ${r.updated}件(保存はできていません)`);
+      toast(`追加 ${r.added}件、更新 ${r.updated}件${saved ? '' : '(保存はできていません)'}${note}`);
     } catch (err) {
       toast('読み込み失敗: ' + err.message);
     }
@@ -2141,6 +2160,7 @@ function compareHTML(forPrint) {
     return `
       <section class="cmp">
         <h3>${escapeHTML(head.name) || '(名前未記入)'} <small>${escapeHTML(head.position)}</small></h3>
+        ${records.divided ? '<p class="cmp-note">同じ氏名と応募ポジションの記録があり、面接官が重なるため、表を分けています。同じ人かどうかは面接日で確かめてください。</p>' : ''}${records.joined ? '<p class="cmp-note">別々に作られた記録を、氏名でまとめています。同じ人かどうかは面接日で確かめてください。</p>' : ''}
         <div class="cmp-scroll"><table>
           <thead><tr><th scope="col">面接官 / 面接日</th>${SCORE_AXES.map(ax => `<th scope="col" class="${split.includes(ax.id) ? 'split' : ''}">${ax.name}</th>`).join('')}<th scope="col">合計</th><th scope="col">事実の記録</th><th scope="col">判定</th>${forPrint ? '' : '<th scope="col">記録</th>'}</tr></thead>
           <tbody>${records.map(c => {
@@ -2160,7 +2180,7 @@ function renderCompare() {
       <h2 class="h-title">比較</h2>
       <div class="h-meta"><button class="btn" onclick="printSheet()">比較表を印刷</button></div>
     </div>
-    <p class="cmp-lead">氏名と応募ポジションが同じ記録をまとめています。複数の面接官で比べるときは、候補者を開いて「この候補者だけ書き出す」で渡し、各自の端末で読み込んで面接官名を入れて採点し、書き出してもらった分をこの端末で読み込んでください。</p>
+    <p class="cmp-lead">氏名と応募ポジションが同じ記録をまとめています(面接官が重なる場合は分けます)。複数の面接官で比べるときは、候補者を開いて「この候補者だけ書き出す」で渡し、各自の端末で読み込んで面接官名を入れて採点し、書き出してもらった分をこの端末で読み込んでください。</p>
     ${state.candidates.some(hasContent) ? compareHTML(false) : '<p class="cmp-lead">記録がまだありません。</p>'}
   `;
 }
@@ -2626,7 +2646,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), msg.length > 30 ? 6000 : 2400);
 }
 
 // ============================================================
