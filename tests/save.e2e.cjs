@@ -97,6 +97,26 @@ const cases = {
     assert.equal(await page.locator('.cmp').count(), 1);
     assert.equal(await page.locator('.cmp tbody tr').count(), 2);
   },
+  '未保存の候補者を別のタブで直しても、やり直しで評価が消えない': async () => {
+    const a = await open();
+    await addNamed(a.page, '架空 花子');
+    const b = await open(a.ctx);
+    await a.page.evaluate(BREAK_WRITE);
+    await a.page.evaluate(() => setChapter(3));
+    await a.page.fill('#dec-memo', 'Aの所見');
+    await b.page.locator('.cand-item:has-text("架空 花子")').click();
+    await b.page.evaluate(() => setChapter(3));
+    await b.page.fill('#dec-memo', 'Bの所見');
+    await b.page.click('.sa-scale-btn >> nth=4');
+    await a.page.waitForTimeout(200);
+    await a.page.evaluate(FIX_WRITE);
+    await a.page.click('#save-bar >> text=もう一度保存する');
+    const list = (await stored(a.page)).candidates.filter(c => c.name);
+    assert.deepEqual(list.map(c => [c.memo, c.scores.skill]).sort(), [['Aの所見', 0], ['Bの所見', 5]]);
+    assert.equal(await a.page.inputValue('#dec-memo'), 'Aの所見');
+    assert.match(await toasts(a.page), /2件に分けて残しました/);
+    assert.equal(await b.page.locator('.cand-item:has-text("架空 花子")').count(), 2);
+  },
   '壊れた保存データ: 形の違うJSONも控えを残し、画面は開く': async () => {
     for (const raw of ['{"candidates":', 'null', '{"candidates":"x"}', '{"candidates":[null,{"id":"a","name":"架空"}]}']) {
       const { page, errors, ctx } = await open();

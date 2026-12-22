@@ -1481,7 +1481,7 @@ function readStored() {
         let id = /^[A-Za-z0-9_-]+$/.test(c.id) ? c.id : 'cfix' + i;
         while (used.has(id)) id += 'x';
         used.add(id);
-        data.candidates.push(sanitizeCandidate(Object.assign({}, c, { id })));
+        data.candidates.push(sanitizeCandidate(Object.assign({ updatedAt: '' }, c, { id })));
       });
       data.currentId = used.has(parsed.currentId) ? parsed.currentId : null;
     }
@@ -1495,6 +1495,7 @@ function loadState() {
     const r = readStored();
     state = r.data;
     lastRaw = r.raw;
+    remember(state.candidates);
   } catch (e) {
     storageOff = true;
   }
@@ -1633,8 +1634,27 @@ function migrateCandidate(c) {
 }
 
 // 端末の内容を手元に取り込む(別のタブで足した・消した記録を失わない)
+// base は、端末の内容と最後にそろったときの更新日時。分けた件数は split に数える
+const base = new Map();
+let split = 0;
+function remember(list) {
+  base.clear();
+  list.forEach(c => base.set(c.id, c.updatedAt));
+}
+
 function mergeStored(stored) {
   const byId = new Map(stored.candidates.map(c => [c.id, c]));
+  // 手元に未保存の直しがあり、端末の側も別に直されていたら、どちらも消さず、手元を別の番号にする
+  state.candidates.forEach(c => {
+    const s = byId.get(c.id);
+    if (!dirty.has(c.id) || !s || s.updatedAt === base.get(c.id) || s.updatedAt === c.updatedAt) return;
+    const id = `${rootId(c.id)}-iv${Date.now().toString(36)}${split++}`;
+    if (state.currentId === c.id) state.currentId = id;
+    dirty.delete(c.id);
+    dirty.add(id);
+    c.id = id;
+  });
+  remember(stored.candidates);
   const mine = state.candidates.map(c => dirty.has(c.id) ? c : byId.get(c.id)).filter(Boolean);
   const have = new Set(mine.map(c => c.id));
   state.candidates = stored.candidates.filter(c => !have.has(c.id) && !removed.has(c.id)).concat(mine);
@@ -1657,6 +1677,7 @@ function saveState() {
       const raw = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, raw);
       lastRaw = raw;
+      remember(state.candidates);
       dirty.clear();
       removed.clear();
       storageOff = false;
@@ -1664,6 +1685,7 @@ function saveState() {
     }
   } catch (e) { console.warn('保存失敗', e); }
   renderSaveBar();
+  if (split) setTimeout(showSplit, 0);
   return ok;
 }
 
@@ -1785,6 +1807,7 @@ function deleteCandidate(id) {
     state.currentId = before.currentId;
     removed.delete(id);
     if (before.dirty) dirty.add(id);
+    lastRaw = undefined; // 次の保存で端末の内容を取り込み直す
     renderSaveBar();
     render();
     toast('削除できませんでした。記録は残っています');
@@ -1981,6 +2004,7 @@ function importJSON(ev) {
         state.currentId = before.currentId;
         dirty.clear();
         before.dirty.forEach(id => dirty.add(id));
+        lastRaw = undefined;
         renderSaveBar();
         render();
         toast('読み込めませんでした。端末に保存できないため、今の記録は変えていません');
@@ -2656,12 +2680,24 @@ let composing = false, syncLater = false;
 function syncFromStorage() {
   if (composing) { syncLater = true; return; } // 日本語の変換中は描き直さない
   try { pullStored(); } catch (e) { return; }
+  redraw();
+  if (split) showSplit();
+}
+// 入力中の場所とカーソルを保って描き直す
+function redraw() {
   const el = document.activeElement;
   const caret = el && typeof el.selectionStart === 'number' ? [el.selectionStart, el.selectionEnd] : null;
   keepFocus(render);
   const now = document.activeElement;
   if (caret && now && typeof now.setSelectionRange === 'function') { try { now.setSelectionRange(caret[0], caret[1]); } catch (e) {} }
   renderSaveBar();
+}
+function showSplit() {
+  if (!split) return;
+  if (composing) { syncLater = true; return; }
+  split = 0;
+  redraw();
+  toast('別のタブでも直されていた記録は、消さずに2件に分けて残しました。一覧で両方を確かめてください');
 }
 window.addEventListener('storage', e => { if (e.key === null || e.key === STORAGE_KEY) syncFromStorage(); });
 window.addEventListener('pageshow', e => { if (e.persisted) syncFromStorage(); });
