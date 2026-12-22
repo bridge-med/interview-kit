@@ -1076,6 +1076,53 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   .print-sheet * { color: #000 !important; }
 }
 
+.side-note { font: 400 11px/1.7 var(--sans-jp); color: var(--sumi-2); margin-top: var(--s-3); }
+.side-note a, .fair a { text-decoration: underline; }
+.fair { margin: var(--s-3) 0; border: 1px solid var(--line-strong); padding: 0 var(--s-3); background: var(--kami); font-size: 12px; line-height: 1.8; }
+.fair summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.fair dt { font-weight: 700; margin-top: 6px; }
+.fair p { margin: 8px 0; }
+.cmp-lead { font-size: 13px; color: var(--sumi-2); margin-bottom: var(--s-4); }
+.cmp { margin-bottom: var(--s-5); }
+.cmp h3 { font: 700 16px/1.5 var(--serif-jp); margin-bottom: 8px; }
+.cmp h3 small { font-weight: 400; font-size: 12px; }
+.cmp-scroll { overflow-x: auto; }
+.cmp table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.cmp th, .cmp td { border: 1px solid var(--line-strong); padding: 6px 8px; text-align: center; white-space: nowrap; }
+.cmp th[scope="row"] { text-align: left; }
+.cmp .split { background: var(--shu-pale); font-weight: 700; }
+.cmp-note { font-size: 12px; margin-top: 6px; }
+.main { min-width: 0; }
+.chapter-tab, .ct-meta { min-width: 0; }
+button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, a:focus-visible,
+.fld input:focus-visible, .fld textarea:focus-visible, .qa-cell textarea:focus-visible, .sa-evidence:focus-visible, .dec-memo:focus-visible, .rev-block textarea:focus-visible, .tmpl-q-text:focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .side-btn, .btn, .sa-scale-btn, .bias-row, .cand-item { min-height: 44px; }
+  .tmpl-q { grid-template-columns: 28px 1fr 44px; }
+  .tmpl-q-del { width: 44px; height: 44px; }
+}
+@media (max-width: 600px) {
+  .chapter-tab { grid-template-columns: 1fr; padding: var(--s-2); }
+  .ct-num { display: none; }
+}
+@media (max-width: 960px) {
+  .side-sub { margin-bottom: var(--s-2); }
+  .side-section-title { margin-top: var(--s-2); }
+  .candidate-list { max-height: 176px; overflow-y: auto; }
+  .side-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .main { padding-top: var(--s-4); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .app, body > svg { display: none !important; }
+  .print-sheet { padding: 0 !important; }
+  .ps-q, .ps-decision, .cmp { break-inside: avoid; }
+  .ps-qa { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cmp table { font-size: 9px; }
+  .cmp th, .cmp td { white-space: normal; padding: 3px; border-color: #000; }
+}
+
 .print-sheet {
   font: 400 11px/1.6 'Noto Serif JP', serif;
 }
@@ -1160,13 +1207,14 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
         <svg><use href="#ic-plus"/></svg>
         新しい候補者
       </button>
+      <button class="side-btn" onclick="showCompare()">比較する</button>
       <button class="side-btn" onclick="exportJSON()">
         <svg><use href="#ic-export"/></svg>
         書き出し(JSON)
       </button>
       <button class="side-btn" onclick="document.getElementById('import-file').click()">
         <svg><use href="#ic-import"/></svg>
-        読み込み(JSON)
+        読み込み(追加)
       </button>
       <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importJSON(event)">
       <button class="side-btn" onclick="confirmReset()">
@@ -1174,6 +1222,7 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
         全データ削除
       </button>
     </div>
+    <p class="side-note">記録はこの端末のブラウザの中にだけ保存されます(外部へは送りません)。候補者の個人情報です。選考が終わり、利用する必要がなくなった記録は削除してください。<a href="https://laws.e-gov.go.jp/law/415AC0000000057#Mp-Ch_4-Se_2-At_22" target="_blank" rel="noopener">個人情報保護法22条</a></p>
   </aside>
 
   <!-- ============= メイン ============= -->
@@ -1258,13 +1307,13 @@ const CATEGORY_QUESTIONS = {
     'インシデントを発見した・自分が当事者になった経験。どう報告・対応しましたか',
     '急変対応で、自分の判断が問われた場面を一つ',
     '他職種(医師・リハ・介護)との連携で、看護として何を持ち込めますか',
-    '夜勤・シフトの組み方で、譲れない条件・希望はありますか',
+    '募集している勤務(夜勤・シフト)の条件で、確認しておきたい点はありますか',
   ],
   care: [
     '認知症の方への関わりで、印象に残っている対応を一つ',
     'ご家族との関係づくりで意識していることは',
     '看取り・終末期に立ち会った経験はありますか。何を考えましたか',
-    '体力的にきつい時期、自分のコンディションはどう管理していますか',
+    '業務が重なる時間帯は、何を優先してどう動いていますか',
   ],
   tech: [
     '専門の検査・撮影・薬剤管理で、自分が一番自信のある領域は',
@@ -1301,6 +1350,20 @@ function buildQuestions(categoryId, levelId, pmiContext) {
   const pmi = pmiContext ? PMI_QUESTIONS : [];
   return [...lvl, ...cat, ...pmi];
 }
+
+// ----- 聞かないこと(厚生労働省「採用選考時に配慮すべき事項」の14事項のうち、面接で聞かない11事項。2026-12-22 確認) -----
+const FAIR_HIRING_HTML = `
+  <details class="fair">
+    <summary>面接で聞かないこと(就職差別につながるおそれのある事項)</summary>
+    <dl>
+      <dt>本人に責任のないこと</dt>
+      <dd>本籍・出生地、住宅の状況、家族(職業・続柄・健康・病歴・地位・学歴・収入・資産など)、生活環境・家庭環境</dd>
+      <dt>本来自由であるべきこと(思想・信条)</dt>
+      <dd>宗教、人生観・生活信条、思想、購読新聞・雑誌・愛読書、支持政党、尊敬する人物、労働組合や社会運動の活動歴</dd>
+    </dl>
+    <p>ほかに、身元調査、合理的に必要のない健康診断、適性・能力に関係のない事項を含む応募書類の使用も挙げられています。挙げられた事項に限りません。質問を足したり、深掘りしたりするときも、求人の職務に必要な適性・能力に絞ってください。</p>
+    <p>出典: <a href="https://kouseisaiyou.mhlw.go.jp/consider.html" target="_blank" rel="noopener">厚生労働省 公正採用選考特設サイト「採用選考時に配慮すべき事項」</a>(2026-12-22 確認)</p>
+  </details>`;
 
 // ----- 評価軸 -----
 const SCORE_AXES = [
@@ -1371,7 +1434,70 @@ function loadState() {
     }
   } catch (e) {
     console.warn('読込失敗', e);
+    // 読めないデータは、上書きする前に控えを残す
+    try { localStorage.setItem(STORAGE_KEY + '.bak', localStorage.getItem(STORAGE_KEY)); } catch (x) {}
   }
+}
+
+// 読み込んだファイルの値を、画面に出しても安全な形にそろえる
+function sanitizeCandidate(raw) {
+  const c = Object.assign(makeBlankCandidate(), raw);
+  const str = v => (typeof v === 'string' ? v : '');
+  c.id = /^[A-Za-z0-9_-]+$/.test(str(c.id)) ? c.id : uid();
+  if (!raw.category || !raw.level) { delete c.category; delete c.level; migrateCandidate(c); }
+  ['name', 'position', 'interviewDate', 'interviewerName', 'reverseQuestions', 'memo', 'decision', 'updatedAt'].forEach(k => { c[k] = str(c[k]); });
+  c.mustHaves = [0, 1, 2].map(i => str((c.mustHaves || [])[i]));
+  c.questions = (Array.isArray(c.questions) ? c.questions : []).map(q => ({ q: str(q && q.q), fact: str(q && q.fact), impression: str(q && q.impression) }));
+  const scores = {}, evidence = {};
+  SCORE_AXES.forEach(ax => {
+    const n = Number((c.scores || {})[ax.id]);
+    scores[ax.id] = Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
+    evidence[ax.id] = str((c.scoreEvidence || {})[ax.id]);
+  });
+  c.scores = scores;
+  c.scoreEvidence = evidence;
+  return c;
+}
+
+// 読み込みは追加。今ある記録は消さず、同じ記録は更新日時の新しいほうを残す
+function mergeCandidates(current, incoming) {
+  const out = current.slice();
+  let added = 0, updated = 0;
+  incoming.forEach(c => {
+    const i = out.findIndex(x => x.id === c.id);
+    if (i < 0) { out.push(c); added++; }
+    else if (String(c.updatedAt) > String(out[i].updatedAt)) { out[i] = c; updated++; }
+  });
+  return { candidates: out, added, updated };
+}
+
+// 同じ氏名(空白の違いは無視)の記録をまとめ、面接官ごとに並べる
+function groupByCandidate(list) {
+  const groups = new Map();
+  list.forEach(c => {
+    const key = (c.name || '').replace(/[\s\u3000]+/g, '') || c.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(c);
+  });
+  return [...groups.values()];
+}
+
+// 面接官の間で 2 点以上ひらいた軸(未採点は比べない)
+function splitAxes(records) {
+  return SCORE_AXES.filter(ax => {
+    const v = records.map(r => r.scores[ax.id]).filter(n => n > 0);
+    return v.length > 1 && Math.max(...v) - Math.min(...v) >= 2;
+  }).map(ax => ax.id);
+}
+
+// テンプレを入れ替えるときは、同じ質問の回答を引き継ぎ、回答のある旧質問は末尾に残す
+function mergeQuestions(oldList, newTexts) {
+  const rest = oldList.slice();
+  const next = newTexts.map(q => {
+    const i = rest.findIndex(x => x.q === q);
+    return i < 0 ? { q, fact: '', impression: '' } : rest.splice(i, 1)[0];
+  });
+  return next.concat(rest.filter(x => x.fact || x.impression));
 }
 
 // 旧スキーマ(positionType 1軸)→ 新スキーマ(category × level + pmi) への移行
@@ -1399,7 +1525,8 @@ function uid() {
 
 function todayISO() {
   const d = new Date();
-  return d.toISOString().slice(0, 10);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 function makeBlankCandidate() {
@@ -1445,6 +1572,7 @@ function updateCurrent(fn) {
 // アクション
 // ============================================================
 function newCandidate() {
+  view = 'record';
   const c = makeBlankCandidate();
   state.candidates.unshift(c);
   state.currentId = c.id;
@@ -1453,6 +1581,7 @@ function newCandidate() {
 }
 
 function selectCandidate(id) {
+  view = 'record';
   state.currentId = id;
   saveState();
   render();
@@ -1490,28 +1619,9 @@ function regenerateTemplate() {
 
 // カテゴリ/レベル/PMI のいずれかを変えた時の共通処理
 function applyTemplateChange(c, fieldUpdater) {
-  const hasInput = c.questions.some(q => q.fact || q.impression);
-  if (hasInput) {
-    if (!confirm('質問テンプレが入れ替わります。入力済みの回答は順番で残しますが、質問の意味とずれる可能性があります。続けますか？')) return false;
-  }
   updateCurrent(cur => {
     fieldUpdater(cur);
-    const newQs = buildQuestions(cur.category, cur.level, cur.pmiContext);
-    if (!hasInput) {
-      cur.questions = newQs.map(q => ({ q, fact: '', impression: '' }));
-    } else {
-      // 質問は新テンプレ、回答は順番で引き継ぐ。
-      // 旧の方が長ければ末尾に「(質問廃止)」として残し、ユーザが内容を再配置できるようにする
-      cur.questions = newQs.map((q, i) => ({
-        q,
-        fact: cur.questions[i]?.fact || '',
-        impression: cur.questions[i]?.impression || '',
-      }));
-      const extra = c.questions.slice(newQs.length).filter(q => q.fact || q.impression);
-      extra.forEach(e => {
-        cur.questions.push({ q: '(旧質問・要再配置) ' + e.q, fact: e.fact, impression: e.impression });
-      });
-    }
+    cur.questions = mergeQuestions(cur.questions, buildQuestions(cur.category, cur.level, cur.pmiContext));
   });
   return true;
 }
@@ -1550,6 +1660,8 @@ function addQuestion() {
 }
 
 function removeQuestion(idx) {
+  const q = getCurrent().questions[idx];
+  if ((q.fact || q.impression) && !confirm('この質問には記録があります。質問と記録を削除しますか？')) return;
   updateCurrent(c => { c.questions.splice(idx, 1); });
   render();
 }
@@ -1610,7 +1722,7 @@ function exportJSON() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast('書き出しました');
+  toast('書き出しました。ファイルには個人情報が入っています');
 }
 
 function importJSON(ev) {
@@ -1620,12 +1732,13 @@ function importJSON(ev) {
   reader.onload = (e) => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('不正な形式');
-      if (!confirm(`${parsed.candidates.length}件の候補者データを読み込みます。現在のデータは置き換えられます。よろしいですか？`)) return;
-      state = parsed;
+      if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('面接官の手帖の書き出しファイルではありません');
+      const r = mergeCandidates(state.candidates, parsed.candidates.filter(c => c && typeof c === 'object').map(sanitizeCandidate));
+      state.candidates = r.candidates;
+      if (!state.currentId && r.candidates.length) state.currentId = r.candidates[0].id;
       saveState();
-      render();
-      toast('読み込みました');
+      showCompare();
+      toast(`追加 ${r.added}件、更新 ${r.updated}件`);
     } catch (err) {
       toast('読み込み失敗: ' + err.message);
     }
@@ -1646,13 +1759,19 @@ function confirmReset() {
 // ============================================================
 // 印刷
 // ============================================================
-function printSheet() {
-  const c = getCurrent();
-  if (!c) return;
+// 印刷ボタンでも、ブラウザの印刷メニューでも、同じ内容を刷る
+function fillPrintSheet() {
   const sheet = document.getElementById('print-sheet');
-  sheet.innerHTML = renderPrintSheet(c);
-  setTimeout(() => window.print(), 100);
+  const c = getCurrent();
+  if (view === 'compare') sheet.innerHTML = '<div class="ps-head"><div class="ps-title">面接の比較表</div><div class="ps-meta">InterviewKit / BRIDGE</div></div>' + compareHTML(true);
+  else sheet.innerHTML = c ? renderPrintSheet(c) : '';
 }
+
+function printSheet() {
+  fillPrintSheet();
+  window.print();
+}
+window.addEventListener('beforeprint', fillPrintSheet);
 
 function renderPrintSheet(c) {
   const roleLabel = candidateRoleLabel(c);
@@ -1669,10 +1788,13 @@ function renderPrintSheet(c) {
       <strong style="font-size:10px">${ax.name}</strong>: <span style="font-size:10px">${escapeHTML(c.scoreEvidence[ax.id])}</span>
     </div>
   ` : '').join('');
-  const factRows = c.questions.filter(q => q.fact).map((q, i) => `
+  const factRows = c.questions.filter(q => q.fact || q.impression).map((q, i) => `
     <div class="ps-q">
       <div class="ps-q-text">Q${i + 1}. ${escapeHTML(q.q)}</div>
-      <div class="ps-q-fact">${escapeHTML(q.fact).replace(/\n/g, '<br>')}</div>
+      <div class="ps-qa">
+        <div class="ps-q-fact"><b>事実</b><br>${escapeHTML(q.fact).replace(/\n/g, '<br>')}</div>
+        <div class="ps-q-fact"><b>印象(主観)</b><br>${escapeHTML(q.impression).replace(/\n/g, '<br>')}</div>
+      </div>
     </div>
   `).join('');
 
@@ -1705,7 +1827,7 @@ function renderPrintSheet(c) {
     </div>` : ''}
 
     <div class="ps-section">
-      <div class="ps-section-title">面接記録(事実)</div>
+      <div class="ps-section-title">面接記録</div>
       ${factRows || '<div style="font-size:11px;color:#999">記録なし</div>'}
     </div>
 
@@ -1724,7 +1846,7 @@ function renderPrintSheet(c) {
     </div>
 
     <div style="margin-top:16px;font-size:9px;color:#666;text-align:right">
-      Generated by InterviewKit / BRIDGE — ${new Date().toLocaleString('ja-JP')}
+      採用の目的にだけ使い、不要になったら廃棄してください。InterviewKit / BRIDGE ${new Date().toLocaleString('ja-JP')}
     </div>
   `;
 }
@@ -1749,10 +1871,61 @@ function candidateRoleLabel(c) {
   return parts.join(' / ');
 }
 
+let view = 'record';
+
 function render() {
   renderSidebar();
-  renderMain();
+  if (view === 'compare') renderCompare();
+  else renderMain();
 }
+
+function showCompare() {
+  view = 'compare';
+  render();
+  document.getElementById('main').scrollIntoView();
+}
+
+function daysSince(iso) {
+  const t = Date.parse(iso + 'T00:00:00');
+  return Number.isNaN(t) ? null : Math.max(0, Math.floor((Date.parse(todayISO() + 'T00:00:00') - t) / 86400000));
+}
+
+function hasContent(c) {
+  return Boolean(c.name || c.memo || c.decision || Object.values(c.scores).some(Boolean) || c.questions.some(q => q.fact || q.impression));
+}
+
+function compareHTML(forPrint) {
+  return groupByCandidate(state.candidates.filter(hasContent)).map(records => {
+    const split = splitAxes(records);
+    const head = records[0];
+    return `
+      <section class="cmp">
+        <h3>${escapeHTML(head.name) || '(名前未記入)'} <small>${escapeHTML(head.position)}</small></h3>
+        <div class="cmp-scroll"><table>
+          <thead><tr><th scope="col">面接官 / 面接日</th>${SCORE_AXES.map(ax => `<th scope="col" class="${split.includes(ax.id) ? 'split' : ''}">${ax.name}</th>`).join('')}<th scope="col">合計</th><th scope="col">事実の記録</th><th scope="col">判定</th>${forPrint ? '' : '<th scope="col">記録</th>'}</tr></thead>
+          <tbody>${records.map(c => {
+            const d = DECISIONS.find(x => x.id === c.decision);
+            const days = daysSince(c.interviewDate);
+            return `<tr><th scope="row">${escapeHTML(c.interviewerName) || '(面接官未記入)'}<br><small>${escapeHTML(c.interviewDate)}${days === null ? '' : ` (${days}日前)`}</small></th>${SCORE_AXES.map(ax => `<td class="${split.includes(ax.id) ? 'split' : ''}">${c.scores[ax.id] || '-'}</td>`).join('')}<td>${Object.values(c.scores).reduce((a, b) => a + b, 0) || '-'}</td><td>${c.questions.filter(q => q.fact.trim()).length}/${c.questions.length}</td><td>${d ? d.label : '未決'}</td>${forPrint ? '' : `<td><button class="btn ghost sm" onclick="openRecord('${c.id}')">開く</button> <button class="btn danger sm" onclick="deleteCandidate('${c.id}')">削除</button></td>`}</tr>`;
+          }).join('')}</tbody>
+        </table></div>
+        ${split.length ? `<p class="cmp-note">評価が2点以上ひらいた項目は、点数を平均せず、どの発言を根拠にしたかを持ち寄って確認してください。</p>` : ''}
+      </section>`;
+  }).join('');
+}
+
+function renderCompare() {
+  document.getElementById('main').innerHTML = `
+    <div class="head-band">
+      <h2 class="h-title">比較</h2>
+      <div class="h-meta"><button class="btn" onclick="printSheet()">比較表を印刷</button></div>
+    </div>
+    <p class="cmp-lead">同じ氏名の記録をまとめています。複数の面接官で比べるときは、それぞれが自分の端末で採点してから書き出し、1台で読み込んでください。</p>
+    ${state.candidates.some(hasContent) ? compareHTML(false) : '<p class="cmp-lead">記録がまだありません。</p>'}
+  `;
+}
+
+function openRecord(id) { selectCandidate(id); }
 
 function renderSidebar() {
   const list = document.getElementById('candidate-list');
@@ -1950,6 +2123,8 @@ function renderChapter1() {
             </div>
           </div>
 
+          ${FAIR_HIRING_HTML}
+
           <div style="margin-top:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--kami-2);border-left:3px solid var(--moegi);font:400 12px/1.7 var(--sans-jp);color:var(--sumi-2)">
             <strong style="color:var(--moegi-deep)">設計のコツ:</strong> 質問は8問前後がちょうどいい。多すぎると深掘りできず、印象だけで判断しがちになる。
           </div>
@@ -2006,6 +2181,8 @@ function renderChapter2() {
           ${c.mustHaves.map((m, i) => `<div>${i + 1}. ${escapeHTML(m) || '<span class="muted">未記入</span>'}</div>`).join('')}
         </div>
       </div>
+
+      ${FAIR_HIRING_HTML}
 
       ${c.questions.map((q, i) => `
         <div class="qa-block">
@@ -2184,6 +2361,20 @@ function renderChapter3() {
     renderSidebar();
   });
 }
+
+// クリックで選ぶ行(div)を、キーボードでも選べるようにする
+const PICK_SELECTOR = '.cand-item, .pmi-toggle, .bias-row';
+function markPickable() {
+  document.querySelectorAll(PICK_SELECTOR).forEach(el => {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    if (!el.classList.contains('cand-item')) el.setAttribute('aria-pressed', el.classList.contains('on') || el.classList.contains('checked'));
+  });
+}
+new MutationObserver(markPickable).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches(PICK_SELECTOR)) { e.preventDefault(); e.target.click(); }
+});
 
 // ============================================================
 // トースト
