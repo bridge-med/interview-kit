@@ -1,6 +1,6 @@
 // 保存の失敗・別のタブ・壊れたデータを、実際の画面操作で確かめる。実行: node tests/save.e2e.cjs
 // HTML=別の版の index.html を指定すると、その版で同じ確認をする
-const { chromium } = require('playwright');
+const chromium = require('playwright')[process.env.BROWSER || 'chromium'];
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
