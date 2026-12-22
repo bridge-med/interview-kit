@@ -99,6 +99,15 @@ test('同じ氏名でも、別々に作られ面接官が重なる記録は分�
   assert.deepEqual(g([c('a', 'X'), c('b', 'Y')]), [['a', 'b']]);
 });
 
+test('1つのファイルの中の同じ系統の記録は、同じ面接官名でも潰さない', () => {
+  const app = load();
+  const r = app.run(`(() => { const c = (id, memo, at) => sanitizeCandidate({id, name:'架空', interviewerName:'部長', memo, updatedAt: at, category:'other', level:'staff'});
+    const file = [c('x-iva', 'B', '2'), c('x', 'A', '1')];
+    const once = mergeCandidates([], file).candidates; const twice = mergeCandidates(once, file);
+    return [once.map(x => x.memo), twice.candidates.length, twice.added, twice.updated]; })()`);
+  assert.deepEqual(r, [['B', 'A'], 2, 0, 0]);
+});
+
 test('中身のない記録は、書き出しに入れない', () => {
   const app = load();
   app.run(`state.candidates=[Object.assign(makeBlankCandidate(),{interviewerName:'面接官A'})]`);

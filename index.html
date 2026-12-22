@@ -1545,22 +1545,26 @@ const rootId = id => String(id).replace(/-iv[a-z0-9]+x*$/, '');
 
 function mergeCandidates(current, incoming) {
   const out = current.slice();
+  // 1つのファイルの中の記録は別々のもの。このファイルで当てた行には、次の記録を重ねない
+  const claimed = new Set();
   let added = 0, updated = 0, kept = 0;
   const hash = v => { let h = 5381; for (const ch of v) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
   const body = c => JSON.stringify([c.scores, c.scoreEvidence, (c.questions || []).map(q => [q.fact, q.impression]), c.memo, c.decision]);
   const newer = (a, b) => String(a.updatedAt) > String(b.updatedAt);
-  const replace = (i, c) => { out[i] = Object.assign({}, c, { id: out[i].id }); updated++; };
+  const replace = (i, c) => { out[i] = Object.assign({}, c, { id: out[i].id }); claimed.add(i); updated++; };
   const addAs = (c, mark) => {
     let id = out.some(x => x.id === c.id) ? `${rootId(c.id)}-iv${hash(mark)}` : c.id;
     while (out.some(x => x.id === id)) id += 'x';
-    out.push(Object.assign({}, c, { id })); added++;
+    claimed.add(out.length); out.push(Object.assign({}, c, { id })); added++;
   };
   incoming.forEach(c => {
-    const family = out.map((x, i) => i).filter(i => rootId(out[i].id) === rootId(c.id));
-    if (!family.length) { out.push(c); added++; return; }
+    const all = out.map((x, i) => i).filter(i => rootId(out[i].id) === rootId(c.id));
+    if (!all.length) { claimed.add(out.length); out.push(c); added++; return; }
+    const family = all.filter(i => !claimed.has(i));
     const who = noSpace(c.interviewerName);
-    const same = family.find(i => noSpace(out[i].interviewerName) === who && (who || body(out[i]) === body(c)));
-    if (same !== undefined) { if (newer(c, out[same])) replace(same, c); return; }
+    const matches = i => noSpace(out[i].interviewerName) === who && (who || body(out[i]) === body(c));
+    const same = family.find(i => out[i].id === c.id && matches(i)) ?? family.find(matches);
+    if (same !== undefined) { claimed.add(same); if (newer(c, out[same])) replace(same, c); return; }
     // まだ誰も採点していない配布用シートには、返ってきた記録をそのまま入れる
     const sheet = family.find(i => !noSpace(out[i].interviewerName) && !hasEvaluation(out[i]));
     if (sheet !== undefined) {
@@ -1648,7 +1652,8 @@ function mergeStored(stored) {
   state.candidates.forEach(c => {
     const s = byId.get(c.id);
     if (!dirty.has(c.id) || !s || s.updatedAt === base.get(c.id) || s.updatedAt === c.updatedAt) return;
-    const id = `${rootId(c.id)}-iv${Date.now().toString(36)}${split++}`;
+    const id = uid(); // 同じ系統の番号にすると、書き出して読み込むときに1件へ潰れる
+    split++;
     if (state.currentId === c.id) state.currentId = id;
     dirty.delete(c.id);
     dirty.add(id);
