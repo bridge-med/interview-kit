@@ -35,6 +35,13 @@ const cases = {
     const cut = await page.$$eval('.tmpl-q-text', els => els.filter(e => e.scrollHeight > e.clientHeight + 1).map(e => e.value));
     assert.deepEqual(cut, []);
   },
+  'スマートフォンで、設計・対話・評価の切り替えが 44px 以上ある': async () => {
+    const page = await open(390);
+    await page.evaluate(() => { if (!getCurrent()) newCandidate(); });
+    const h = await page.$$eval('.chapter-tab', els => els.map(e => e.getBoundingClientRect().height));
+    assert.equal(h.length, 3);
+    assert.ok(h.every(v => v >= 44), h.join());
+  },
   '入力欄の名前が、読み上げで分かる': async () => {
     const page = await open(1280);
     await page.evaluate(() => { if (!getCurrent()) newCandidate(); });

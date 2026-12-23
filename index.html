@@ -18,7 +18,7 @@
 :root {
   --kami:#FAFAF7; --kami-2:#F4F1E8; --kami-3:#EDE8DD;
   --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#5F5F69; --sumi-4:#B8B5A8;
-  --shu:#C8553D; --shu-deep:#A8442F; --shu-pale:#F4D5CB;
+  --shu:#C8553D; --shu-deep:#A8442F; --shu-ink:#8A3524; --shu-pale:#F4D5CB;
   --ai:#1B4965; --ai-deep:#0F2D44; --ai-pale:#C5D4E0;
   --moegi:#8A9A5B; --moegi-deep:#6B7A4F; --moegi-pale:#C8D4B0;
   --taisha:#8B5A2B; --taisha-deep:#6B4420; --taisha-pale:#D4B896;
@@ -359,6 +359,9 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 .role-card.lvl .rc-num { color: var(--ai); }
 .role-card .rc-name { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
 .role-card .rc-desc { font: 400 12px/1.5 var(--sans-jp); color: var(--sumi-3); }
+.role-card.selected .rc-desc { color: var(--sumi-2); }
+.role-card.selected .rc-num { color: var(--shu-ink); }
+.role-card.lvl.selected .rc-num { color: var(--ai-deep); }
 
 /* PMI コンテキスト トグル */
 .pmi-toggle {
@@ -781,7 +784,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   font: 900 italic 22px/1 var(--serif-en);
   color: var(--shu-deep);
 }
-.bias-title { font: 900 18px/1.3 var(--serif-jp); color: var(--shu-deep); }
+.bias-title { font: 900 18px/1.3 var(--serif-jp); color: var(--shu-ink); }
 .bias-lead {
   font: 400 12px/1.7 var(--sans-jp);
   color: var(--sumi-2);
@@ -1106,7 +1109,7 @@ button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, a:fo
   .tmpl-q-del { width: 44px; height: 44px; }
 }
 @media (max-width: 600px) {
-  .chapter-tab { grid-template-columns: 1fr; padding: var(--s-2); }
+  .chapter-tab { grid-template-columns: auto 1fr; padding: var(--s-2); min-height: 48px; align-items: center; }
   .ct-num { display: none; }
 }
 @media (max-width: 960px) {
@@ -1170,7 +1173,7 @@ button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, a:fo
 .muted { color: var(--sumi-3); }
 .tiny { font-size: 12px; }
 hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 0; }
-  @media (max-width: 768px) { .head-band .h-meta { flex-wrap: wrap; gap: 6px 14px; width: 100%; } .h-meta .btn { min-height: 44px; flex: 1 1 auto; white-space: nowrap; } .tmpl-action .btn { white-space: nowrap; } }
+  @media (max-width: 768px) { .tmpl-add input { min-height: 44px; } .head-band .h-meta { flex-wrap: wrap; gap: 6px 14px; width: 100%; } .h-meta .btn { min-height: 44px; flex: 1 1 auto; white-space: nowrap; } .tmpl-action .btn { white-space: nowrap; } }
 </style>
 </head>
 
