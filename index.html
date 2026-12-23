@@ -294,8 +294,9 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: var(--s-2);
 }
-.fld-label .jp { font: 600 12px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
+.fld-label .jp { flex: none; font: 600 12px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
 .fld-label .hint { font: 400 12px/1.4 var(--sans-jp); color: var(--sumi-3); letter-spacing: 0; text-transform: none; font-weight: 400; }
 
 .fld input[type="text"],
@@ -1084,6 +1085,8 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 
 .side-note { font: 400 12px/1.7 var(--sans-jp); color: var(--sumi-2); margin-top: var(--s-3); }
+.side-note strong { font-weight: 700; color: var(--sumi); }
+.side-note + .side-note { margin-top: var(--s-1); }
 .side-note a, .fair a { text-decoration: underline; }
 .fair { margin: var(--s-3) 0; border: 1px solid var(--line-strong); padding: 0 var(--s-3); background: var(--kami); font-size: 12px; line-height: 1.8; }
 .fair summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
@@ -1230,7 +1233,8 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
         全データ削除
       </button>
     </div>
-    <p class="side-note">記録はこの端末のブラウザの中にだけ保存されます(外部へは送りません)。候補者の個人情報です。選考が終わり、利用する必要がなくなった記録は削除してください。iPhone・iPad・Mac の Safari では、7日ほど開かないと消えることがあるため、選考中は書き出しておいてください。<a href="https://laws.e-gov.go.jp/law/415AC0000000057#Mp-Ch_4-Se_2-At_22" target="_blank" rel="noopener">個人情報保護法22条</a></p>
+    <p class="side-note"><strong>記録はこのブラウザの中だけにあり、外へは送りません。</strong></p>
+    <p class="side-note">iPhone・iPad・Mac の Safari では、7日ほど開かないと消えることがあります。選考中は書き出してください。使い終えた記録は削除してください(<a href="https://laws.e-gov.go.jp/law/415AC0000000057#Mp-Ch_4-Se_2-At_22" target="_blank" rel="noopener">個人情報保護法22条</a>)。</p>
   </aside>
 
   <!-- ============= メイン ============= -->
@@ -2242,7 +2246,7 @@ function renderMain() {
     main.innerHTML = `
       <div class="empty-state">
         <h3>面接の記録を始める</h3>
-        <p>左の「新しい候補者」から始めてください。<br>事実と印象を分けて記録し、人当たりに引っ張られない判断をサポートします。</p>
+        <p>「新しい候補者」から始めてください。<br>事実と印象を分けて記録し、人当たりに引っ張られない判断をサポートします。</p>
         <button class="btn shu" onclick="newCandidate()">
           <svg><use href="#ic-plus"/></svg> 最初の候補者を作る
         </button>
@@ -2304,8 +2308,11 @@ function renderChapter1() {
       <div class="setup-grid">
         <div>
           <div class="fld">
-            <label class="fld-label" for="f-name"><span class="jp">候補者氏名</span></label>
-            <input type="text" id="f-name" value="${escapeHTML(c.name)}" placeholder="例) 山田 花子">
+            <div class="fld-label">
+              <label class="jp" for="f-name">候補者氏名</label>
+              <span class="hint" id="f-name-note">記録はこのブラウザの中だけです</span>
+            </div>
+            <input type="text" id="f-name" value="${escapeHTML(c.name)}" placeholder="例) 山田 花子" aria-describedby="f-name-note">
           </div>
           <div class="fld">
             <label class="fld-label" for="f-pos"><span class="jp">応募ポジション</span></label>

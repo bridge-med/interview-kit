@@ -47,6 +47,45 @@ const cases = {
     await page.evaluate(() => { if (!getCurrent()) newCandidate(); });
     for (const name of ['候補者氏名', '応募ポジション', '面接日', '面接官名']) assert.equal(await page.getByLabel(name, { exact: true }).count(), 1, name);
   },
+  '氏名の欄と書き出しの釦のそばで、記録がこのブラウザの中だけにあると分かる': async () => {
+    for (const width of [320, 390, 1280]) {
+      const page = await open(width);
+      await page.evaluate(() => { if (!getCurrent()) newCandidate(); });
+      const r = await page.evaluate(() => {
+        const box = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: b.height, text: e.textContent }; };
+        return { note: box('#f-name-note'), input: box('#f-name'), by: document.getElementById('f-name').getAttribute('aria-describedby'), actions: box('.side-actions'), side: box('.side-note') };
+      });
+      assert.ok(r.note && /このブラウザの中だけ/.test(r.note.text), `${width}: 氏名の欄のそばに説明がない`);
+      assert.ok(r.note.h > 0 && r.note.h < 24 && r.input.top - r.note.bottom < 16 && r.input.top >= r.note.bottom, `${width}: ${JSON.stringify(r.note)}`); // 欄のすぐ上に、1行で
+      assert.equal(r.by, 'f-name-note');
+      assert.match(r.side.text, /^記録はこのブラウザの中だけにあり、外へは送りません。$/); // 長い段落に埋めない
+      assert.ok(r.side.top - r.actions.bottom < 24 && r.side.h < 48, `${width}: ${JSON.stringify(r.side)}`);
+      await page.context().close();
+    }
+  },
+  '入力・採点・書き出し・読み込み・比較・印刷・削除の間、書体のほかに外への通信がない': async () => {
+    const page = await open(1280);
+    const seen = [];
+    page.context().on('request', q => seen.push([q.method(), q.url(), q.postData() || '']));
+    page.on('websocket', w => seen.push(['WS', w.url(), '']));
+    await page.reload();
+    await page.evaluate(() => { window.print = () => {}; if (!getCurrent()) newCandidate(); });
+    await page.fill('#f-name', '架空 花子');
+    await page.fill('#f-pos', '架空の病棟');
+    await page.evaluate(() => setChapter(2));
+    await page.fill('textarea[data-key="fact"] >> nth=0', '架空の事実');
+    await page.evaluate(() => { setScore('skill', 4); setChapter(3); });
+    await page.fill('#dec-memo', '架空の所見');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.side-btn:has-text("書き出し")')]);
+    await page.setInputFiles('#import-file', await dl.path());
+    await page.waitForSelector('.cmp-lead');
+    await page.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); window.dispatchEvent(new Event('pagehide')); });
+    await page.click('.side-btn:has-text("全データ削除")');
+    await page.waitForTimeout(300);
+    const out = seen.filter(([, u]) => u !== URL_ && !/^(blob|data):/.test(u));
+    const bad = out.filter(([m, u, body]) => m !== 'GET' || body || !/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u) || /架空/.test(decodeURIComponent(u)));
+    assert.deepEqual(bad, []);
+  },
   '採点していない項目があるとき、合計だけを出さず、残りの数を言う': async () => {
     const page = await open(1280);
     await page.evaluate(() => { if (!getCurrent()) newCandidate(); setScore('skill', 4); setChapter(3); });
