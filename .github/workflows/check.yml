@@ -1,0 +1,42 @@
+name: Check
+
+# 単体テストと、3つのブラウザで実際に操作するテスト。公開の作業とは別に走り、何も公開しない。
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: 単体テスト
+        run: node --test tests/*.test.mjs
+      - name: ブラウザの用意(リポジトリには何も残さない)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps "$BROWSER"
+          sudo apt-get install -y -q fonts-noto-cjk
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 操作のテスト
+        run: |
+          failed=0
+          for f in tests/*.e2e.cjs; do echo "== $f"; node "$f" || failed=1; done
+          exit $failed

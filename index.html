@@ -17,8 +17,8 @@
    ========================================================================== */
 :root {
   --kami:#FAFAF7; --kami-2:#F4F1E8; --kami-3:#EDE8DD;
-  --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#6E6E78; --sumi-4:#B8B5A8;
-  --shu:#C8553D; --shu-deep:#A8442F; --shu-pale:#F4D5CB;
+  --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#5F5F69; --sumi-4:#B8B5A8;
+  --shu:#C8553D; --shu-deep:#A8442F; --shu-ink:#8A3524; --shu-pale:#F4D5CB;
   --ai:#1B4965; --ai-deep:#0F2D44; --ai-pale:#C5D4E0;
   --moegi:#8A9A5B; --moegi-deep:#6B7A4F; --moegi-pale:#C8D4B0;
   --taisha:#8B5A2B; --taisha-deep:#6B4420; --taisha-pale:#D4B896;
@@ -50,12 +50,6 @@
   --dur-fast:180ms; --dur-base:300ms; --dur-slow:600ms;
 }
 
-body.has-paper-texture::before {
-  content:''; position:fixed; inset:0; pointer-events:none;
-  z-index:200; opacity:0.028;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  mix-blend-mode:multiply;
-}
 
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 html { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
@@ -112,10 +106,10 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   margin-bottom: var(--s-3);
 }
 .side-brand .b-jp { font: 900 18px/1 var(--serif-jp); color: var(--sumi); letter-spacing: -0.01em; }
-.side-brand .b-en { font: 900 italic 11px/1 var(--serif-en); color: var(--shu); letter-spacing: 0.06em; }
-.side-brand .b-dot { color: var(--shu); }
+.side-brand .b-en { font: 900 italic 12px/1 var(--serif-en); color: var(--shu-deep); letter-spacing: 0.06em; }
+.side-brand .b-dot { color: var(--shu-deep); }
 .side-sub {
-  font: 500 10px/1.4 var(--sans-en);
+  font: 500 12px/1.4 var(--sans-en);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--sumi-3);
@@ -123,7 +117,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 
 .side-section-title {
-  font: 700 10px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sumi-3);
@@ -134,7 +128,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .side-section-title .count {
   font: 900 italic 13px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
 }
 
 .candidate-list { display: flex; flex-direction: column; gap: 2px; }
@@ -157,13 +151,13 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 .cand-name { font: 700 14px/1.3 var(--serif-jp); color: var(--sumi); }
 .cand-meta {
   grid-column: 1 / -1;
-  font: 500 10px/1.4 var(--mono);
+  font: 500 12px/1.4 var(--mono);
   color: var(--sumi-3);
   letter-spacing: 0.04em;
   margin-top: 2px;
 }
 .cand-decision-mark {
-  font: 900 italic 10px/1 var(--serif-en);
+  font: 900 italic 12px/1 var(--serif-en);
   letter-spacing: 0.08em;
   padding: 3px 6px;
   border-radius: var(--r-xs);
@@ -224,11 +218,11 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   color: var(--sumi);
   letter-spacing: -0.02em;
 }
-.head-band .h-title .shu { color: var(--shu); }
+.head-band .h-title .shu { color: var(--shu-deep); }
 .head-band .h-meta {
   display: flex;
   gap: var(--s-3);
-  font: 500 11px/1.4 var(--mono);
+  font: 500 12px/1.4 var(--mono);
   color: var(--sumi-3);
   letter-spacing: 0.04em;
 }
@@ -258,7 +252,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 .chapter-tab:last-child { border-right: none; }
 .chapter-tab:hover { background: var(--kami-2); }
 .chapter-tab.active { background: var(--kami-2); }
-.chapter-tab.active .ct-num { color: var(--shu); }
+.chapter-tab.active .ct-num { color: var(--shu-deep); }
 .chapter-tab.active .ct-title { color: var(--sumi); }
 .ct-num {
   font: 900 italic 26px/1 var(--serif-en);
@@ -267,7 +261,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .ct-meta { display: flex; flex-direction: column; gap: 2px; }
 .ct-eyebrow {
-  font: 700 9px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sumi-3);
@@ -293,16 +287,17 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   margin-bottom: var(--s-3);
 }
 .fld-label {
-  font: 700 10px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sumi-3);
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: var(--s-2);
 }
-.fld-label .jp { font: 600 11px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
-.fld-label .hint { font: 400 11px/1.4 var(--sans-jp); color: var(--sumi-3); letter-spacing: 0; text-transform: none; font-weight: 400; }
+.fld-label .jp { flex: none; font: 600 12px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
+.fld-label .hint { font: 400 12px/1.4 var(--sans-jp); color: var(--sumi-3); letter-spacing: 0; text-transform: none; font-weight: 400; }
 
 .fld input[type="text"],
 .fld input[type="date"],
@@ -359,12 +354,15 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .role-card .rc-num {
   font: 900 italic 13px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
   letter-spacing: 0.08em;
 }
 .role-card.lvl .rc-num { color: var(--ai); }
 .role-card .rc-name { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
-.role-card .rc-desc { font: 400 11px/1.5 var(--sans-jp); color: var(--sumi-3); }
+.role-card .rc-desc { font: 400 12px/1.5 var(--sans-jp); color: var(--sumi-3); }
+.role-card.selected .rc-desc { color: var(--sumi-2); }
+.role-card.selected .rc-num { color: var(--shu-ink); }
+.role-card.lvl.selected .rc-num { color: var(--ai-deep); }
 
 /* PMI コンテキスト トグル */
 .pmi-toggle {
@@ -393,7 +391,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 .pmi-toggle.on .pt-num { color: var(--moegi-deep); }
 .pmi-toggle .pt-meta { display: flex; flex-direction: column; gap: 3px; }
 .pmi-toggle .pt-name { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
-.pmi-toggle .pt-desc { font: 400 11px/1.5 var(--sans-jp); color: var(--sumi-3); }
+.pmi-toggle .pt-desc { font: 400 12px/1.5 var(--sans-jp); color: var(--sumi-3); }
 .pmi-switch {
   width: 36px; height: 20px;
   background: var(--kami-3);
@@ -417,7 +415,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 
 /* セクション小見出し */
 .fld-sub-title {
-  font: 700 10px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sumi-3);
@@ -426,7 +424,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   align-items: baseline;
   gap: 8px;
 }
-.fld-sub-title .jp { font: 600 11px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
+.fld-sub-title .jp { font: 600 12px/1 var(--sans-jp); color: var(--sumi-2); letter-spacing: 0.04em; text-transform: none; }
 
 /* 外せない3条件 */
 .must-list {
@@ -442,7 +440,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .must-num {
   font: 900 italic 14px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
   text-align: center;
 }
 
@@ -473,7 +471,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
-  font: 600 11px/1 var(--sans-jp);
+  font: 600 12px/1 var(--sans-jp);
   letter-spacing: 0.04em;
   border-radius: var(--r-xs);
   border: 1px solid var(--sumi);
@@ -485,11 +483,11 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 .btn:hover { background: transparent; color: var(--sumi); }
 .btn.ghost { background: transparent; color: var(--sumi); }
 .btn.ghost:hover { background: var(--sumi); color: var(--kami); }
-.btn.shu { background: var(--shu); border-color: var(--shu); color: #fff; }
-.btn.shu:hover { background: transparent; color: var(--shu); }
-.btn.danger { border-color: var(--shu); color: var(--shu); background: transparent; }
+.btn.shu { background: var(--shu-deep); border-color: var(--shu-deep); color: #fff; }
+.btn.shu:hover { background: transparent; color: var(--shu-deep); }
+.btn.danger { border-color: var(--shu); color: var(--shu-deep); background: transparent; }
 .btn.danger:hover { background: var(--shu); color: #fff; }
-.btn.sm { padding: 5px 10px; font-size: 10px; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
 .btn svg { width: 12px; height: 12px; }
 
 .tmpl-list {
@@ -508,7 +506,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .tmpl-q:last-child { border-bottom: none; }
 .tmpl-q-num {
-  font: 700 11px/1.3 var(--mono);
+  font: 700 12px/1.3 var(--mono);
   color: var(--sumi-3);
   padding-top: 4px;
 }
@@ -540,7 +538,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   justify-content: center;
   transition: all var(--dur-fast);
 }
-.tmpl-q-del:hover { color: var(--shu); border-color: var(--shu); }
+.tmpl-q-del:hover { color: var(--shu-deep); border-color: var(--shu); }
 .tmpl-q-del svg { width: 11px; height: 11px; }
 
 .tmpl-add {
@@ -582,11 +580,11 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   flex-direction: column;
   gap: 2px;
   text-align: right;
-  font: 500 11px/1.5 var(--mono);
+  font: 500 12px/1.5 var(--mono);
   color: var(--sumi-2);
 }
 .dlg-head .dh-musts .lab {
-  font: 700 9px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sumi-3);
@@ -609,7 +607,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .qa-q-num {
   font: 900 italic 18px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
 }
 .qa-q-text {
   font: 700 14px/1.5 var(--serif-jp);
@@ -635,20 +633,20 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   display: flex;
   align-items: center;
   gap: 6px;
-  font: 700 10px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 .qa-cell.fact .qa-cell-label { color: var(--ai-deep); }
 .qa-cell.imp .qa-cell-label { color: var(--taisha-deep); }
 .qa-cell-label .jp {
-  font: 600 11px/1 var(--sans-jp);
+  font: 600 12px/1 var(--sans-jp);
   letter-spacing: 0.04em;
   text-transform: none;
   color: var(--sumi-2);
 }
 .qa-cell-hint {
-  font: 400 10px/1.4 var(--sans-jp);
+  font: 400 12px/1.4 var(--sans-jp);
   color: var(--sumi-3);
   margin-bottom: 4px;
 }
@@ -682,7 +680,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   border-bottom: 1px dashed var(--line-strong);
 }
 .rev-title { font: 700 13px/1.3 var(--serif-jp); color: var(--sumi); }
-.rev-sub { font: 400 11px/1.4 var(--sans-jp); color: var(--sumi-3); }
+.rev-sub { font: 400 12px/1.4 var(--sans-jp); color: var(--sumi-3); }
 .rev-block textarea {
   width: 100%;
   min-height: 80px;
@@ -718,10 +716,10 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .sa-num {
   font: 900 italic 16px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
 }
 .sa-name { font: 700 14px/1.3 var(--serif-jp); color: var(--sumi); }
-.sa-name small { font: 400 11px/1 var(--sans-jp); color: var(--sumi-3); margin-left: 6px; }
+.sa-name small { font: 400 12px/1 var(--sans-jp); color: var(--sumi-3); margin-left: 6px; }
 .sa-score {
   font: 900 italic 22px/1 var(--serif-en);
   color: var(--sumi);
@@ -730,7 +728,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .sa-score.empty { color: var(--sumi-4); }
 .sa-desc {
-  font: 400 11px/1.6 var(--sans-jp);
+  font: 400 12px/1.6 var(--sans-jp);
   color: var(--sumi-3);
   margin-bottom: 8px;
 }
@@ -785,9 +783,9 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .bias-num {
   font: 900 italic 22px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
 }
-.bias-title { font: 900 18px/1.3 var(--serif-jp); color: var(--shu-deep); }
+.bias-title { font: 900 18px/1.3 var(--serif-jp); color: var(--shu-ink); }
 .bias-lead {
   font: 400 12px/1.7 var(--sans-jp);
   color: var(--sumi-2);
@@ -835,7 +833,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 /* 警告バナー */
 .bias-warn {
   padding: 10px 14px;
-  background: var(--shu);
+  background: var(--shu-deep);
   color: #fff;
   font: 700 12px/1.5 var(--sans-jp);
   border-radius: var(--r-xs);
@@ -864,7 +862,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .dec-title .num {
   font: 900 italic 22px/1 var(--serif-en);
-  color: var(--shu);
+  color: var(--shu-deep);
 }
 .dec-pick {
   display: grid;
@@ -940,8 +938,8 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   align-items: center;
   font-size: 12px;
 }
-.score-bar-row .lab { font: 600 11px/1.3 var(--sans-jp); color: var(--sumi-2); }
-.score-bar-row .val { font: 900 italic 14px/1 var(--serif-en); color: var(--shu); text-align: right; }
+.score-bar-row .lab { font: 600 12px/1.3 var(--sans-jp); color: var(--sumi-2); }
+.score-bar-row .val { font: 900 italic 14px/1 var(--serif-en); color: var(--shu-deep); text-align: right; }
 .score-bar-track {
   height: 8px;
   background: var(--kami-3);
@@ -966,7 +964,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   border: 1px solid var(--line-strong);
 }
 .score-total-lab {
-  font: 700 10px/1 var(--sans-en);
+  font: 700 12px/1 var(--sans-en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sumi-3);
@@ -980,7 +978,7 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   color: var(--sumi-3);
 }
 .score-total-note {
-  font: 400 11px/1.4 var(--sans-jp);
+  font: 400 12px/1.4 var(--sans-jp);
   color: var(--sumi-3);
   text-align: center;
 }
@@ -1048,8 +1046,11 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 /* トースト */
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + var(--save-bar-h, 0px));
   left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  text-align: center;
   transform: translateX(-50%) translateY(20px);
   background: var(--sumi);
   color: var(--kami);
@@ -1063,12 +1064,19 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
 }
 .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* 保存できていないときの知らせ */
+.save-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: var(--kami); border-top: 3px solid var(--shu-deep); padding: 12px var(--s-3) calc(12px + env(safe-area-inset-bottom)); font: 400 13px/1.7 var(--sans-jp); color: var(--sumi); max-height: 60vh; overflow-y: auto; box-shadow: var(--shadow-paper); }
+.save-bar[hidden] { display: none; }
+.save-bar strong { display: block; color: var(--shu-deep); font-size: 15px; }
+.save-bar .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.save-bar .btn { min-height: 44px; }
+
 /* 印刷専用シート */
 .print-sheet { display: none; }
 
 @media print {
   body { background: #fff; }
-  .side, .head-band, .chapter-tabs, .action-bar, .toast, .modal-back { display: none !important; }
+  .side, .head-band, .chapter-tabs, .action-bar, .toast, .modal-back, .save-bar { display: none !important; }
   .app { grid-template-columns: 1fr; }
   .main { padding: 0; max-width: 100%; }
   .chapter { display: none !important; }
@@ -1076,8 +1084,57 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   .print-sheet * { color: #000 !important; }
 }
 
+.side-note { font: 400 12px/1.7 var(--sans-jp); color: var(--sumi-2); margin-top: var(--s-3); }
+.side-note strong { font-weight: 700; color: var(--sumi); }
+.side-note + .side-note { margin-top: var(--s-1); }
+.side-note a, .fair a { text-decoration: underline; }
+.fair { margin: var(--s-3) 0; border: 1px solid var(--line-strong); padding: 0 var(--s-3); background: var(--kami); font-size: 12px; line-height: 1.8; }
+.fair summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.fair dt { font-weight: 700; margin-top: 6px; }
+.fair p { margin: 8px 0; }
+.cmp-lead { font-size: 13px; color: var(--sumi-2); margin-bottom: var(--s-4); }
+.cmp { margin-bottom: var(--s-5); }
+.cmp h3 { font: 700 16px/1.5 var(--serif-jp); margin-bottom: 8px; }
+.cmp h3 small { font-weight: 400; font-size: 12px; }
+.cmp-scroll { overflow-x: auto; }
+.cmp table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.cmp th, .cmp td { border: 1px solid var(--line-strong); padding: 6px 8px; text-align: center; white-space: nowrap; }
+.cmp th[scope="row"] { text-align: left; }
+.cmp .split { background: var(--shu-pale); font-weight: 700; }
+.cmp-note { font-size: 12px; margin-top: 6px; }
+.main { min-width: 0; }
+.chapter-tab, .ct-meta { min-width: 0; }
+button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, a:focus-visible,
+.fld input:focus-visible, .fld textarea:focus-visible, .qa-cell textarea:focus-visible, .sa-evidence:focus-visible, .dec-memo:focus-visible, .rev-block textarea:focus-visible, .tmpl-q-text:focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .side-btn, .btn, .sa-scale-btn, .bias-row, .cand-item { min-height: 44px; }
+  .tmpl-q { grid-template-columns: 28px 1fr 44px; }
+  .tmpl-q-del { width: 44px; height: 44px; }
+}
+@media (max-width: 600px) {
+  .chapter-tab { grid-template-columns: auto 1fr; padding: var(--s-2); min-height: 48px; align-items: center; }
+  .ct-num { display: none; }
+}
+@media (max-width: 960px) {
+  .side-sub { margin-bottom: var(--s-2); }
+  .side-section-title { margin-top: var(--s-2); }
+  .candidate-list { max-height: 176px; overflow-y: auto; }
+  .side-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .main { padding-top: var(--s-4); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .app, body > svg { display: none !important; }
+  .print-sheet { padding: 0 !important; }
+  .ps-q, .ps-decision, .cmp { break-inside: avoid; }
+  .ps-qa { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cmp table { font-size: 12px; }
+  .cmp th, .cmp td { white-space: normal; padding: 3px; border-color: #000; }
+}
+
 .print-sheet {
-  font: 400 11px/1.6 'Noto Serif JP', serif;
+  font: 400 12px/1.6 'Noto Serif JP', serif;
 }
 .ps-head {
   display: grid;
@@ -1088,37 +1145,38 @@ p { text-wrap:pretty; word-break:auto-phrase; line-break:strict; }
   margin-bottom: 14px;
 }
 .ps-title { font: 900 22px/1.2 'Noto Serif JP', serif; }
-.ps-meta { font: 500 10px/1.5 'JetBrains Mono', monospace; text-align: right; }
+.ps-meta { font: 500 12px/1.5 'JetBrains Mono', monospace; text-align: right; }
 .ps-section {
   margin-bottom: 14px;
   border: 1px solid #000;
   padding: 10px 12px;
 }
 .ps-section-title {
-  font: 700 10px/1 'Inter', sans-serif;
+  font: 700 12px/1 'Inter', sans-serif;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   margin-bottom: 8px;
   padding-bottom: 4px;
   border-bottom: 1px solid #999;
 }
-.ps-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; padding: 4px 0; font-size: 11px; }
+.ps-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; padding: 4px 0; font-size: 12px; }
 .ps-row dt { font-weight: 700; }
 .ps-grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px; }
 .ps-grid5 .ps-axis { border: 1px solid #000; padding: 6px 4px; text-align: center; }
-.ps-grid5 .ps-axis-name { font-size: 9px; font-weight: 700; }
+.ps-grid5 .ps-axis-name { font-size: 12px; font-weight: 700; }
 .ps-grid5 .ps-axis-val { font: 900 italic 18px/1 'Fraunces', serif; }
 .ps-decision { font: 900 italic 28px/1 'Fraunces', serif; text-align: center; padding: 16px; border: 2px solid #000; }
 .ps-q { padding: 6px 0; border-bottom: 1px dashed #999; }
 .ps-q:last-child { border-bottom: none; }
-.ps-q-text { font-weight: 700; font-size: 11px; margin-bottom: 4px; }
-.ps-q-fact { font-size: 10px; color: #333; }
+.ps-q-text { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+.ps-q-fact { font-size: 12px; color: #333; }
 
 /* ユーティリティ */
 .row-flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .muted { color: var(--sumi-3); }
-.tiny { font-size: 11px; }
+.tiny { font-size: 12px; }
 hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 0; }
+  @media (max-width: 768px) { .tmpl-add input { min-height: 44px; } .head-band .h-meta { flex-wrap: wrap; gap: 6px 14px; width: 100%; } .h-meta .btn { min-height: 44px; flex: 1 1 auto; white-space: nowrap; } .tmpl-action .btn { white-space: nowrap; } }
 </style>
 </head>
 
@@ -1147,7 +1205,7 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
       <span class="b-jp">面接官の手帖<span class="b-dot">.</span></span>
       <span class="b-en">InterviewKit</span>
     </div>
-    <div class="side-sub">By BRIDGE / 構造化面接 v1.0</div>
+    <div class="side-sub">面接の質問・記録・評価をそろえる</div>
 
     <div class="side-section-title">
       候補者
@@ -1160,13 +1218,14 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
         <svg><use href="#ic-plus"/></svg>
         新しい候補者
       </button>
+      <button class="side-btn" onclick="showCompare()">比較する</button>
       <button class="side-btn" onclick="exportJSON()">
         <svg><use href="#ic-export"/></svg>
         書き出し(JSON)
       </button>
       <button class="side-btn" onclick="document.getElementById('import-file').click()">
         <svg><use href="#ic-import"/></svg>
-        読み込み(JSON)
+        読み込み(追加)
       </button>
       <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importJSON(event)">
       <button class="side-btn" onclick="confirmReset()">
@@ -1174,6 +1233,8 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
         全データ削除
       </button>
     </div>
+    <p class="side-note"><strong>記録はこのブラウザの中だけにあり、外へは送りません。</strong></p>
+    <p class="side-note">iPhone・iPad・Mac の Safari では、7日ほど開かないと消えることがあります。選考中は書き出してください。使い終えた記録は削除してください(<a href="https://laws.e-gov.go.jp/law/415AC0000000057#Mp-Ch_4-Se_2-At_22" target="_blank" rel="noopener">個人情報保護法22条</a>)。</p>
   </aside>
 
   <!-- ============= メイン ============= -->
@@ -1189,6 +1250,8 @@ hr.sep { border: none; height: 1px; background: var(--line); margin: var(--s-3) 
 <div class="modal-back" id="modal-back">
   <div class="modal" id="modal-body"></div>
 </div>
+
+<div class="save-bar" id="save-bar" role="alert" hidden></div>
 
 <!-- トースト -->
 <div class="toast" id="toast"></div>
@@ -1258,13 +1321,13 @@ const CATEGORY_QUESTIONS = {
     'インシデントを発見した・自分が当事者になった経験。どう報告・対応しましたか',
     '急変対応で、自分の判断が問われた場面を一つ',
     '他職種(医師・リハ・介護)との連携で、看護として何を持ち込めますか',
-    '夜勤・シフトの組み方で、譲れない条件・希望はありますか',
+    '募集している勤務(夜勤・シフト)の条件で、確認しておきたい点はありますか',
   ],
   care: [
     '認知症の方への関わりで、印象に残っている対応を一つ',
-    'ご家族との関係づくりで意識していることは',
-    '看取り・終末期に立ち会った経験はありますか。何を考えましたか',
-    '体力的にきつい時期、自分のコンディションはどう管理していますか',
+    '担当する利用者のご家族と関わるとき、仕事で気をつけてきたことは',
+    '看取りのケアに仕事で関わった経験があれば、どう動き、チームとどう分担しましたか',
+    '業務が重なる時間帯は、何を優先してどう動いていますか',
   ],
   tech: [
     '専門の検査・撮影・薬剤管理で、自分が一番自信のある領域は',
@@ -1302,21 +1365,35 @@ function buildQuestions(categoryId, levelId, pmiContext) {
   return [...lvl, ...cat, ...pmi];
 }
 
+// ----- 聞かないこと(厚生労働省「採用選考時に配慮すべき事項」の14事項のうち、面接で聞かない11事項。2026-12-22 確認) -----
+const FAIR_HIRING_HTML = `
+  <details class="fair">
+    <summary>面接で聞かないこと(就職差別につながるおそれのある事項)</summary>
+    <dl>
+      <dt>本人に責任のないこと</dt>
+      <dd>本籍・出生地、住宅の状況、家族(職業・続柄・健康・病歴・地位・学歴・収入・資産など)、生活環境・家庭環境</dd>
+      <dt>本来自由であるべきこと(思想・信条)</dt>
+      <dd>宗教、人生観・生活信条、思想、購読新聞・雑誌・愛読書、支持政党、尊敬する人物、労働組合(加入状況や活動歴など)、学生運動などの社会運動</dd>
+    </dl>
+    <p>ほかに、身元調査、合理的に必要のない健康診断、適性・能力に関係のない事項を含む応募書類の使用も挙げられています。挙げられた事項に限りません。質問を足したり、深掘りしたりするときも、求人の職務に必要な適性・能力に絞ってください。</p>
+    <p>出典: <a href="https://kouseisaiyou.mhlw.go.jp/consider.html" target="_blank" rel="noopener">厚生労働省 公正採用選考特設サイト「採用選考時に配慮すべき事項」</a>(2026-12-22 確認)</p>
+  </details>`;
+
 // ----- 評価軸 -----
 const SCORE_AXES = [
-  { id: 'skill', name: '職務スキル', en: 'Skill', desc: '役職・業務に必要な実技・知識・経験の深さ' },
-  { id: 'culture', name: '文化適合', en: 'Culture Fit', desc: '組織の価値観・働き方との相性、馴染みやすさ' },
-  { id: 'reproducibility', name: '再現性', en: 'Reproducibility', desc: '前職での成功を新環境で再現できる力。属人性の低さ' },
-  { id: 'resilience', name: '逆境耐性', en: 'Resilience', desc: 'ストレス・変化・困難への対応。立ち直る力' },
-  { id: 'relationship', name: '関係構築力', en: 'Relationship', desc: '医師・看護・他職種との信頼関係を作る力' },
+  { id: 'skill', name: '職務スキル', desc: '役職・業務に必要な実技・知識・経験の深さ' },
+  { id: 'culture', name: '働き方の相性', desc: '募集する部署の進め方(連携・手順・勤務)に合わせて動いた事実。考え方や生き方の好みでは採点しない' },
+  { id: 'reproducibility', name: '再現性', desc: '前職での成功を新環境で再現できる力。属人性の低さ' },
+  { id: 'resilience', name: '逆境耐性', desc: '仕事で困った場面をどう立て直したか。病歴や通院は聞かず、仕事の事実で見る' },
+  { id: 'relationship', name: '関係構築力', desc: '医師・看護・他職種との信頼関係を作る力' },
 ];
 
 // ----- 印象偏向チェック(全職種共通) -----
 const BIAS_CHECKS = [
   '会話が弾んだ・人当たりが良かった、を採用根拠にしていないか',
-  '「事実欄」に5軸スコアの根拠が書けているか確認したか',
+  '採点の根拠を、事実の欄から書けているか確認したか',
   '印象が良かった人ほど、不安・気がかりも具体的に書いたか',
-  '前職の肩書き・出身校に評価が引っ張られていないか',
+  '前職の肩書き・出身校・年齢・性別・家族の話に、評価が引っ張られていないか',
   '同じ職種・レベルの過去面接者と並べて比較したか',
 ];
 
@@ -1359,19 +1436,195 @@ let state = {
   currentId: null,
 };
 
+// 端末の内容との突き合わせ。dirty は手元で直してまだ書けていない記録、removed は消した記録
+const BACKUP_KEY = STORAGE_KEY + '.bak';
+const dirty = new Set(), removed = new Set();
+let lastRaw = null, saveBlocked = false, storageOff = false, backupNoticeClosed = false;
+
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+
+// 読み直すと失われる形の値があるか
+function isLossy(c) {
+  if (!isObj(c)) return true;
+  const texts = ['name', 'position', 'interviewDate', 'interviewerName', 'reverseQuestions', 'memo', 'decision'];
+  return texts.some(k => c[k] != null && typeof c[k] !== 'string') || (c.questions != null && !Array.isArray(c.questions));
+}
+
+function backupKeys() {
+  return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(k => k.startsWith(BACKUP_KEY)).sort();
+}
+
+// 読めないデータは、上書きする前に控えを残す。残せたら true
+function keepBackup(raw) {
+  try {
+    if (!backupKeys().some(k => localStorage.getItem(k) === raw)) {
+      localStorage.setItem(localStorage.getItem(BACKUP_KEY) === null ? BACKUP_KEY : BACKUP_KEY + '-' + Date.now(), raw);
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+// 端末の内容を読む。localStorage に触れないときは例外をそのまま伝える
+function readStored() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  const data = { candidates: [], currentId: null };
+  saveBlocked = false;
+  if (raw === null) return { raw, data };
+  let lossy = true;
+  try {
+    const parsed = JSON.parse(raw);
+    if (isObj(parsed) && Array.isArray(parsed.candidates)) {
+      lossy = parsed.candidates.some(isLossy);
+      const used = new Set();
+      parsed.candidates.forEach((c, i) => {
+        if (!isObj(c)) return;
+        // 番号の欠けと重なりは、何度読んでも同じ番号になるように直す
+        let id = /^[A-Za-z0-9_-]+$/.test(c.id) ? c.id : 'cfix' + i;
+        while (used.has(id)) id += 'x';
+        used.add(id);
+        data.candidates.push(sanitizeCandidate(Object.assign({ updatedAt: '' }, c, { id })));
+      });
+      data.currentId = used.has(parsed.currentId) ? parsed.currentId : null;
+    }
+  } catch (e) { console.warn('読込失敗', e); }
+  if (lossy) saveBlocked = !keepBackup(raw);
+  return { raw, data };
+}
+
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.candidates)) {
-        state = parsed;
-        state.candidates.forEach(migrateCandidate);
-      }
-    }
+    const r = readStored();
+    state = r.data;
+    lastRaw = r.raw;
+    remember(state.candidates);
   } catch (e) {
-    console.warn('読込失敗', e);
+    storageOff = true;
   }
+}
+
+// 読み込んだファイルの値を、画面に出しても安全な形にそろえる
+function sanitizeCandidate(raw) {
+  const c = Object.assign(makeBlankCandidate(), raw);
+  const str = v => (typeof v === 'string' ? v : '');
+  c.id = /^[A-Za-z0-9_-]+$/.test(str(c.id)) ? c.id : uid();
+  if (!raw.category || !raw.level) { delete c.category; delete c.level; migrateCandidate(c); }
+  ['name', 'position', 'interviewDate', 'interviewerName', 'reverseQuestions', 'memo', 'decision', 'updatedAt'].forEach(k => { c[k] = str(c[k]); });
+  c.mustHaves = [0, 1, 2].map(i => str((c.mustHaves || [])[i]));
+  c.questions = (Array.isArray(c.questions) ? c.questions : []).map(q => ({ q: str(q && q.q), fact: str(q && q.fact), impression: str(q && q.impression) }));
+  const scores = {}, evidence = {};
+  SCORE_AXES.forEach(ax => {
+    const n = Number((c.scores || {})[ax.id]);
+    scores[ax.id] = Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
+    evidence[ax.id] = str((c.scoreEvidence || {})[ax.id]);
+  });
+  c.scores = scores;
+  c.scoreEvidence = evidence;
+  if (!JOB_CATEGORIES.some(j => j.id === c.category)) c.category = 'other';
+  if (!LEVEL_TYPES.some(l => l.id === c.level)) c.level = 'staff';
+  c.pmiContext = c.pmiContext === true;
+  c.biasChecks = (Array.isArray(c.biasChecks) ? c.biasChecks : []).map(v => v === true);
+  c.activeChapter = [1, 2, 3].includes(c.activeChapter) ? c.activeChapter : 1;
+  return c;
+}
+
+// 書き出し・読み込みで除く、何も書いていない記録(面接官名と日付だけのものも含む)
+function hasEvaluation(c) {
+  return Boolean(c.memo || c.decision || Object.values(c.scores || {}).some(Boolean)
+    || Object.values(c.scoreEvidence || {}).some(Boolean) || (c.questions || []).some(q => q.fact || q.impression));
+}
+function isBlank(c) {
+  return !(hasEvaluation(c) || c.name || c.position || c.reverseQuestions || (c.mustHaves || []).some(Boolean));
+}
+
+// 読み込みは追加。今ある記録は消さない。
+// 同じシートを配ると id が同じになるので、面接官名が違えば別の記録として両方残す。
+// 同じ面接官の読み直しは、更新日時の新しいほうを残す。
+// 面接官名が空のまま内容が食い違うときは、どちらも消さずに両方残す。
+const noSpace = v => String(v || '').replace(/[\s\u3000]+/g, '');
+// 読み込みで分けて残した記録は、元の番号に -iv と目印を付けている
+const rootId = id => String(id).replace(/-iv[a-z0-9]+x*$/, '');
+
+function mergeCandidates(current, incoming) {
+  const out = current.slice();
+  // 1つのファイルの中の記録は別々のもの。このファイルで当てた行には、次の記録を重ねない
+  const claimed = new Set();
+  let added = 0, updated = 0, kept = 0;
+  const hash = v => { let h = 5381; for (const ch of v) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  const body = c => JSON.stringify([c.scores, c.scoreEvidence, (c.questions || []).map(q => [q.fact, q.impression]), c.memo, c.decision]);
+  const newer = (a, b) => String(a.updatedAt) > String(b.updatedAt);
+  const replace = (i, c) => { out[i] = Object.assign({}, c, { id: out[i].id }); claimed.add(i); updated++; };
+  const addAs = (c, mark) => {
+    let id = out.some(x => x.id === c.id) ? `${rootId(c.id)}-iv${hash(mark)}` : c.id;
+    while (out.some(x => x.id === id)) id += 'x';
+    claimed.add(out.length); out.push(Object.assign({}, c, { id })); added++;
+  };
+  incoming.forEach(c => {
+    const all = out.map((x, i) => i).filter(i => rootId(out[i].id) === rootId(c.id));
+    if (!all.length) { claimed.add(out.length); out.push(c); added++; return; }
+    const family = all.filter(i => !claimed.has(i));
+    const who = noSpace(c.interviewerName);
+    const matches = i => noSpace(out[i].interviewerName) === who && (who || body(out[i]) === body(c));
+    const same = family.find(i => out[i].id === c.id && matches(i)) ?? family.find(matches);
+    if (same !== undefined) { claimed.add(same); if (newer(c, out[same])) replace(same, c); return; }
+    // まだ誰も採点していない配布用シートには、返ってきた記録をそのまま入れる
+    const sheet = family.find(i => !noSpace(out[i].interviewerName) && !hasEvaluation(out[i]));
+    if (sheet !== undefined) {
+      if (hasEvaluation(c) || who || newer(c, out[sheet])) replace(sheet, c);
+      return;
+    }
+    // 配布用シートの読み直しは、採点済みの記録を増やしも消しもしない
+    if (!who && !hasEvaluation(c)) return;
+    if (family.some(i => !who || !noSpace(out[i].interviewerName))) kept++;
+    addAs(c, who || body(c));
+  });
+  return { candidates: out, added, updated, kept };
+}
+
+// 同じ氏名と応募ポジション(空白の違いは無視)の記録をまとめ、面接官ごとに並べる。
+// 同じ氏名でも、別々に作られた記録で面接官が重なるものは、別の人かもしれないので分ける
+function groupByCandidate(list) {
+  const byName = new Map();
+  list.forEach(c => {
+    const key = noSpace(c.name) ? noSpace(c.name) + '\n' + noSpace(c.position) : c.id;
+    if (!byName.has(key)) byName.set(key, new Map());
+    const roots = byName.get(key);
+    if (!roots.has(rootId(c.id))) roots.set(rootId(c.id), []);
+    roots.get(rootId(c.id)).push(c);
+  });
+  const groups = [];
+  byName.forEach(roots => {
+    const clusters = [];
+    roots.forEach(records => {
+      const who = records.map(r => noSpace(r.interviewerName));
+      const found = clusters.find(g => !g.some(r => who.includes(noSpace(r.interviewerName))));
+      if (found) found.push(...records);
+      else clusters.push(records.slice());
+    });
+    clusters.forEach(g => {
+      g.divided = clusters.length > 1;
+      g.joined = new Set(g.map(r => rootId(r.id))).size > 1;
+      groups.push(g);
+    });
+  });
+  return groups;
+}
+
+// 面接官の間で 2 点以上ひらいた軸(未採点は比べない)
+function splitAxes(records) {
+  return SCORE_AXES.filter(ax => {
+    const v = records.map(r => r.scores[ax.id]).filter(n => n > 0);
+    return v.length > 1 && Math.max(...v) - Math.min(...v) >= 2;
+  }).map(ax => ax.id);
+}
+
+// テンプレを入れ替えるときは、同じ質問の回答を引き継ぎ、回答のある旧質問は末尾に残す
+function mergeQuestions(oldList, newTexts) {
+  const rest = oldList.slice();
+  const next = newTexts.map(q => {
+    const i = rest.findIndex(x => x.q === q);
+    return i < 0 ? { q, fact: '', impression: '' } : rest.splice(i, 1)[0];
+  });
+  return next.concat(rest.filter(x => x.fact || x.impression));
 }
 
 // 旧スキーマ(positionType 1軸)→ 新スキーマ(category × level + pmi) への移行
@@ -1385,12 +1638,94 @@ function migrateCandidate(c) {
   // positionType は互換のため残す(旧JSONの読み戻しでも動くように)
 }
 
+// 端末の内容を手元に取り込む(別のタブで足した・消した記録を失わない)
+// base は、端末の内容と最後にそろったときの更新日時。分けた件数は split に数える
+const base = new Map();
+let split = 0;
+function remember(list) {
+  base.clear();
+  list.forEach(c => base.set(c.id, c.updatedAt));
+}
+
+function mergeStored(stored) {
+  const byId = new Map(stored.candidates.map(c => [c.id, c]));
+  // 手元に未保存の直しがあり、端末の側も別に直されていたら、どちらも消さず、手元を別の番号にする
+  state.candidates.forEach(c => {
+    const s = byId.get(c.id);
+    if (!dirty.has(c.id) || !s || s.updatedAt === base.get(c.id) || s.updatedAt === c.updatedAt) return;
+    const id = uid(); // 同じ系統の番号にすると、書き出して読み込むときに1件へ潰れる
+    split++;
+    if (state.currentId === c.id) state.currentId = id;
+    dirty.delete(c.id);
+    dirty.add(id);
+    c.id = id;
+  });
+  remember(stored.candidates);
+  const mine = state.candidates.map(c => dirty.has(c.id) ? c : byId.get(c.id)).filter(Boolean);
+  const have = new Set(mine.map(c => c.id));
+  state.candidates = stored.candidates.filter(c => !have.has(c.id) && !removed.has(c.id)).concat(mine);
+  if (!getCurrent()) state.currentId = state.candidates[0] ? state.candidates[0].id : null;
+}
+
+function pullStored() {
+  if (localStorage.getItem(STORAGE_KEY) === lastRaw) return;
+  const r = readStored();
+  mergeStored(r.data);
+  lastRaw = r.raw;
+}
+
+// 成否を返す。失敗しても入力は手元に残し、知らせを出し続ける
 function saveState() {
+  let ok = false;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    toast('保存に失敗しました');
+    pullStored();
+    if (!saveBlocked) {
+      const raw = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, raw);
+      lastRaw = raw;
+      remember(state.candidates);
+      dirty.clear();
+      removed.clear();
+      storageOff = false;
+      ok = true;
+    }
+  } catch (e) { console.warn('保存失敗', e); }
+  renderSaveBar();
+  if (split) setTimeout(showSplit, 0);
+  return ok;
+}
+
+function renderSaveBar() {
+  const bar = document.getElementById('save-bar');
+  let backups = [];
+  try { backups = backupKeys(); } catch (e) {}
+  const unsaved = dirty.size > 0;
+  let html = '';
+  if (saveBlocked) html = '<strong>保存を止めています</strong><div>読めない保存データがあり、控えを残せないため、上書きしないようにしています。空き容量を確かめて、もう一度保存してください。</div>';
+  else if (storageOff) html = '<strong>このブラウザでは保存できません</strong><div>プライベートブラウズや、保存を許可しない設定などが考えられます。閉じると入力は消えます。残すには書き出してください。</div>';
+  else if (unsaved) html = '<strong>保存できていません</strong><div>入力はこの画面に残っていますが、閉じると消えます。端末の空き容量を確かめて保存し直すか、書き出して残してください。</div>';
+  else if (backups.length && !backupNoticeClosed) html = '<strong>保存データの一部を読めませんでした</strong><div>元のデータは、このブラウザに残しています。</div>';
+  bar.hidden = !html;
+  if (html) {
+    const buttons = [];
+    if (saveBlocked || storageOff || unsaved) buttons.push('<button type="button" class="btn shu" onclick="retrySave()">もう一度保存する</button>', '<button type="button" class="btn" onclick="exportJSON()">書き出して残す</button>');
+    if (saveBlocked || backups.length) buttons.push('<button type="button" class="btn" onclick="exportBackup()">元のデータを書き出す</button>');
+    if (!(saveBlocked || storageOff || unsaved)) buttons.push('<button type="button" class="btn" onclick="backupNoticeClosed = true; renderSaveBar()">閉じる</button>');
+    const next = html + '<div class="row">' + buttons.join('') + '</div>';
+    if (bar.innerHTML !== next) bar.innerHTML = next; // 打つたびに読み上げ直さない
   }
+  if (document.body.style) {
+    const height = html ? bar.offsetHeight : 0;
+    document.body.style.paddingBottom = height ? height + 'px' : '';
+    document.body.style.setProperty('--save-bar-h', height + 'px');
+  }
+}
+
+function retrySave() {
+  lastRaw = undefined; // 読み直して、控えを残すところからやり直す
+  const ok = saveState();
+  render();
+  toast(ok ? '保存しました' : 'まだ保存できません');
 }
 
 function uid() {
@@ -1399,7 +1734,8 @@ function uid() {
 
 function todayISO() {
   const d = new Date();
-  return d.toISOString().slice(0, 10);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 function makeBlankCandidate() {
@@ -1438,21 +1774,25 @@ function updateCurrent(fn) {
   if (!c) return;
   fn(c);
   c.updatedAt = new Date().toISOString();
-  saveState();
+  dirty.add(c.id);
+  return saveState();
 }
 
 // ============================================================
 // アクション
 // ============================================================
 function newCandidate() {
+  view = 'record';
   const c = makeBlankCandidate();
   state.candidates.unshift(c);
   state.currentId = c.id;
+  dirty.add(c.id);
   saveState();
   render();
 }
 
 function selectCandidate(id) {
+  view = 'record';
   state.currentId = id;
   saveState();
   render();
@@ -1460,17 +1800,35 @@ function selectCandidate(id) {
 
 function deleteCandidate(id) {
   if (!confirm('この候補者の記録を削除します。よろしいですか？')) return;
+  const before = { candidates: state.candidates.slice(), currentId: state.currentId, dirty: dirty.has(id) };
+  removed.add(id);
+  dirty.delete(id);
   state.candidates = state.candidates.filter(c => c.id !== id);
   if (state.currentId === id) {
     state.currentId = state.candidates[0]?.id || null;
   }
-  saveState();
+  if (!saveState() && !storageOff) {
+    // 消せていないのに画面から消さない
+    state.candidates = before.candidates;
+    state.currentId = before.currentId;
+    removed.delete(id);
+    if (before.dirty) dirty.add(id);
+    lastRaw = undefined; // 次の保存で端末の内容を取り込み直す
+    renderSaveBar();
+    render();
+    toast('削除できませんでした。記録は残っています');
+    return;
+  }
   render();
   toast('削除しました');
 }
 
+// 章の切り替えは記録の変更ではないので、更新日時は変えない
 function setChapter(n) {
-  updateCurrent(c => { c.activeChapter = n; });
+  const c = getCurrent();
+  if (!c) return;
+  c.activeChapter = n;
+  saveState();
   render();
 }
 
@@ -1480,38 +1838,19 @@ function regenerateTemplate() {
   if (c.questions.some(q => q.fact || q.impression)) {
     if (!confirm('入力済みの回答メモがあります。質問テンプレを差し替えますか？(回答は失われます)')) return;
   }
-  updateCurrent(cur => {
+  const saved = updateCurrent(cur => {
     cur.questions = buildQuestions(cur.category, cur.level, cur.pmiContext)
       .map(q => ({ q, fact: '', impression: '' }));
   });
   render();
-  toast('質問テンプレを再生成しました');
+  if (saved) toast('質問テンプレを再生成しました');
 }
 
 // カテゴリ/レベル/PMI のいずれかを変えた時の共通処理
 function applyTemplateChange(c, fieldUpdater) {
-  const hasInput = c.questions.some(q => q.fact || q.impression);
-  if (hasInput) {
-    if (!confirm('質問テンプレが入れ替わります。入力済みの回答は順番で残しますが、質問の意味とずれる可能性があります。続けますか？')) return false;
-  }
   updateCurrent(cur => {
     fieldUpdater(cur);
-    const newQs = buildQuestions(cur.category, cur.level, cur.pmiContext);
-    if (!hasInput) {
-      cur.questions = newQs.map(q => ({ q, fact: '', impression: '' }));
-    } else {
-      // 質問は新テンプレ、回答は順番で引き継ぐ。
-      // 旧の方が長ければ末尾に「(質問廃止)」として残し、ユーザが内容を再配置できるようにする
-      cur.questions = newQs.map((q, i) => ({
-        q,
-        fact: cur.questions[i]?.fact || '',
-        impression: cur.questions[i]?.impression || '',
-      }));
-      const extra = c.questions.slice(newQs.length).filter(q => q.fact || q.impression);
-      extra.forEach(e => {
-        cur.questions.push({ q: '(旧質問・要再配置) ' + e.q, fact: e.fact, impression: e.impression });
-      });
-    }
+    cur.questions = mergeQuestions(cur.questions, buildQuestions(cur.category, cur.level, cur.pmiContext));
   });
   return true;
 }
@@ -1524,20 +1863,20 @@ function setCategory(catId) {
     cur.category = catId;
     // 職種が変わると追加バイアスチェック項目も入れ替わるので、追加分の状態はリセット
     cur.biasChecks = (cur.biasChecks || []).slice(0, BIAS_CHECKS.length);
-  })) render();
+  })) keepFocus(render);
 }
 
 function setLevel(lvId) {
   const c = getCurrent();
   if (!c) return;
   if (c.level === lvId) return;
-  if (applyTemplateChange(c, cur => { cur.level = lvId; })) render();
+  if (applyTemplateChange(c, cur => { cur.level = lvId; })) keepFocus(render);
 }
 
 function togglePMI() {
   const c = getCurrent();
   if (!c) return;
-  if (applyTemplateChange(c, cur => { cur.pmiContext = !cur.pmiContext; })) render();
+  if (applyTemplateChange(c, cur => { cur.pmiContext = !cur.pmiContext; })) keepFocus(render);
 }
 
 function addQuestion() {
@@ -1550,6 +1889,8 @@ function addQuestion() {
 }
 
 function removeQuestion(idx) {
+  const q = getCurrent().questions[idx];
+  if ((q.fact || q.impression) && !confirm('この質問には記録があります。質問と記録を削除しますか？')) return;
   updateCurrent(c => { c.questions.splice(idx, 1); });
   render();
 }
@@ -1562,9 +1903,20 @@ function updateQA(idx, key, val) {
   updateCurrent(c => { c.questions[idx][key] = val; });
 }
 
+// 画面を描き直しても、キーボードで操作していた場所を保つ
+function keepFocus(redraw) {
+  const pick = () => [...document.querySelectorAll('#main button, #main input, #main textarea, #main select, #main .pmi-toggle, #main .bias-row')];
+  const i = pick().indexOf(document.activeElement);
+  redraw();
+  if (i < 0) return;
+  markPickable();
+  const el = pick()[i];
+  if (el) el.focus({ preventScroll: true });
+}
+
 function setScore(axis, val) {
   updateCurrent(c => { c.scores[axis] = val; });
-  renderChapter3();
+  keepFocus(renderChapter3);
 }
 
 function setEvidence(axis, val) {
@@ -1587,30 +1939,52 @@ function toggleBias(idx) {
     while (c.biasChecks.length < items.length) c.biasChecks.push(false);
     c.biasChecks[idx] = !c.biasChecks[idx];
   });
-  renderChapter3();
+  keepFocus(renderChapter3);
 }
 
 function setDecision(id) {
   updateCurrent(c => { c.decision = id; });
-  render();
+  keepFocus(render);
 }
 
 // ============================================================
 // JSON 入出力
 // ============================================================
-function exportJSON() {
-  const data = JSON.stringify(state, null, 2);
+function exportData(onlyId) {
+  const list = state.candidates.filter(c => !isBlank(c) && (!onlyId || c.id === onlyId));
+  return { candidates: list, currentId: list.some(c => c.id === state.currentId) ? state.currentId : (list[0] ? list[0].id : null) };
+}
+
+function exportJSON(onlyId) {
+  const out = exportData(onlyId);
+  if (!out.candidates.length) { toast('書き出す記録がありません。氏名などを入れてから書き出してください'); return; }
+  const data = JSON.stringify(out, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = todayISO();
   a.href = url;
-  a.download = `interview-kit-${stamp}.json`;
+  a.download = `interview-kit-${onlyId ? 'one-' : ''}${stamp}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast('書き出しました');
+  const unnamed = out.candidates.some(c => hasEvaluation(c) && !String(c.interviewerName || '').trim());
+  toast('書き出しました。ファイルには個人情報が入っています' + (unnamed ? '。面接官名が空の記録があります。複数人で比べるときは名前を入れてください' : ''));
+}
+
+// 控えを残せず上書きを止めているときは、元の内容そのものも持ち出せるようにする
+function exportBackup() {
+  (saveBlocked ? [STORAGE_KEY] : []).concat(backupKeys()).forEach((k, i) => {
+    const url = URL.createObjectURL(new Blob([localStorage.getItem(k)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `interview-kit-original-${i + 1}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
 }
 
 function importJSON(ev) {
@@ -1620,12 +1994,30 @@ function importJSON(ev) {
   reader.onload = (e) => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('不正な形式');
-      if (!confirm(`${parsed.candidates.length}件の候補者データを読み込みます。現在のデータは置き換えられます。よろしいですか？`)) return;
-      state = parsed;
-      saveState();
-      render();
-      toast('読み込みました');
+      if (!parsed || !Array.isArray(parsed.candidates)) throw new Error('面接官の手帖の書き出しファイルではありません');
+      const incoming = parsed.candidates.filter(c => c && typeof c === 'object').map(sanitizeCandidate).filter(c => !isBlank(c));
+      if (!incoming.length) throw new Error('読み込める記録がありません');
+      try { pullStored(); } catch (x) {}
+      const before = { candidates: state.candidates.slice(), currentId: state.currentId, dirty: new Set(dirty) };
+      const r = mergeCandidates(state.candidates, incoming);
+      const note = r.kept ? `。面接官名が空で内容の違う記録は、両方残しました` : '';
+      state.candidates = r.candidates;
+      r.candidates.filter(c => !before.candidates.includes(c)).forEach(c => dirty.add(c.id));
+      if (!state.currentId && r.candidates.length) state.currentId = r.candidates[0].id;
+      const saved = saveState();
+      if (!saved && !storageOff) {
+        state.candidates = before.candidates;
+        state.currentId = before.currentId;
+        dirty.clear();
+        before.dirty.forEach(id => dirty.add(id));
+        lastRaw = undefined;
+        renderSaveBar();
+        render();
+        toast('読み込めませんでした。端末に保存できないため、今の記録は変えていません');
+        return;
+      }
+      showCompare();
+      toast(`追加 ${r.added}件、更新 ${r.updated}件${saved ? '' : '(保存はできていません)'}${note}`);
     } catch (err) {
       toast('読み込み失敗: ' + err.message);
     }
@@ -1637,22 +2029,38 @@ function importJSON(ev) {
 function confirmReset() {
   if (!confirm('全候補者データを削除します。元に戻せません。よろしいですか？')) return;
   if (!confirm('本当に全削除して良いですか？(2回目の確認)')) return;
+  try {
+    backupKeys().forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {
+    if (!storageOff) { toast('削除できませんでした。ブラウザの設定を確かめてください'); return; }
+  }
   state = { candidates: [], currentId: null };
-  saveState();
+  lastRaw = null;
+  saveBlocked = false;
+  dirty.clear();
+  removed.clear();
   render();
+  renderSaveBar();
   toast('全データを削除しました');
 }
 
 // ============================================================
 // 印刷
 // ============================================================
-function printSheet() {
-  const c = getCurrent();
-  if (!c) return;
+// 印刷ボタンでも、ブラウザの印刷メニューでも、同じ内容を刷る
+function fillPrintSheet() {
   const sheet = document.getElementById('print-sheet');
-  sheet.innerHTML = renderPrintSheet(c);
-  setTimeout(() => window.print(), 100);
+  const c = getCurrent();
+  if (view === 'compare') sheet.innerHTML = '<div class="ps-head"><div class="ps-title">面接の比較表</div><div class="ps-meta">InterviewKit / BRIDGE</div></div>' + compareHTML(true);
+  else sheet.innerHTML = c ? renderPrintSheet(c) : '';
 }
+
+function printSheet() {
+  fillPrintSheet();
+  window.print();
+}
+window.addEventListener('beforeprint', fillPrintSheet);
 
 function renderPrintSheet(c) {
   const roleLabel = candidateRoleLabel(c);
@@ -1669,10 +2077,13 @@ function renderPrintSheet(c) {
       <strong style="font-size:10px">${ax.name}</strong>: <span style="font-size:10px">${escapeHTML(c.scoreEvidence[ax.id])}</span>
     </div>
   ` : '').join('');
-  const factRows = c.questions.filter(q => q.fact).map((q, i) => `
+  const factRows = c.questions.filter(q => q.fact || q.impression).map((q, i) => `
     <div class="ps-q">
       <div class="ps-q-text">Q${i + 1}. ${escapeHTML(q.q)}</div>
-      <div class="ps-q-fact">${escapeHTML(q.fact).replace(/\n/g, '<br>')}</div>
+      <div class="ps-qa">
+        <div class="ps-q-fact"><b>事実</b><br>${escapeHTML(q.fact).replace(/\n/g, '<br>')}</div>
+        <div class="ps-q-fact"><b>印象(主観)</b><br>${escapeHTML(q.impression).replace(/\n/g, '<br>')}</div>
+      </div>
     </div>
   `).join('');
 
@@ -1695,7 +2106,7 @@ function renderPrintSheet(c) {
     </div>
 
     <div class="ps-section">
-      <div class="ps-section-title">5軸スコア (各5段階・合計${total}/25)</div>
+      <div class="ps-section-title">5項目の採点 (各5段階・合計${total}/25${SCORE_AXES.some(ax => !c.scores[ax.id]) ? '・未採点 ' + SCORE_AXES.filter(ax => !c.scores[ax.id]).length + '項目' : ''})</div>
       <div class="ps-grid5">${scoreRows}</div>
     </div>
 
@@ -1705,7 +2116,7 @@ function renderPrintSheet(c) {
     </div>` : ''}
 
     <div class="ps-section">
-      <div class="ps-section-title">面接記録(事実)</div>
+      <div class="ps-section-title">面接記録</div>
       ${factRows || '<div style="font-size:11px;color:#999">記録なし</div>'}
     </div>
 
@@ -1724,7 +2135,7 @@ function renderPrintSheet(c) {
     </div>
 
     <div style="margin-top:16px;font-size:9px;color:#666;text-align:right">
-      Generated by InterviewKit / BRIDGE — ${new Date().toLocaleString('ja-JP')}
+      採用の目的にだけ使い、不要になったら廃棄してください。InterviewKit / BRIDGE ${new Date().toLocaleString('ja-JP')}
     </div>
   `;
 }
@@ -1749,10 +2160,62 @@ function candidateRoleLabel(c) {
   return parts.join(' / ');
 }
 
+let view = 'record';
+
 function render() {
   renderSidebar();
-  renderMain();
+  if (view === 'compare') renderCompare();
+  else renderMain();
 }
+
+function showCompare() {
+  view = 'compare';
+  render();
+  document.getElementById('main').scrollIntoView();
+}
+
+function daysSince(iso) {
+  const t = Date.parse(iso + 'T00:00:00');
+  return Number.isNaN(t) ? null : Math.max(0, Math.round((Date.parse(todayISO() + 'T00:00:00') - t) / 86400000));
+}
+
+function hasContent(c) {
+  return Boolean(c.name || c.memo || c.decision || Object.values(c.scores).some(Boolean) || c.questions.some(q => q.fact || q.impression));
+}
+
+function compareHTML(forPrint) {
+  return groupByCandidate(state.candidates.filter(hasContent)).map(records => {
+    const split = splitAxes(records);
+    const head = records[0];
+    return `
+      <section class="cmp">
+        <h3>${escapeHTML(head.name) || '(名前未記入)'} <small>${escapeHTML(head.position)}</small></h3>
+        ${records.divided ? '<p class="cmp-note">同じ氏名と応募ポジションの記録があり、面接官が重なるため、表を分けています。同じ人かどうかは面接日で確かめてください。</p>' : ''}${records.joined ? '<p class="cmp-note">別々に作られた記録を、氏名でまとめています。同じ人かどうかは面接日で確かめてください。</p>' : ''}
+        <div class="cmp-scroll"><table>
+          <thead><tr><th scope="col">面接官 / 面接日</th>${SCORE_AXES.map(ax => `<th scope="col" class="${split.includes(ax.id) ? 'split' : ''}">${ax.name}</th>`).join('')}<th scope="col">合計</th><th scope="col">事実の記録</th><th scope="col">判定</th>${forPrint ? '' : '<th scope="col">記録</th>'}</tr></thead>
+          <tbody>${records.map(c => {
+            const d = DECISIONS.find(x => x.id === c.decision);
+            const days = daysSince(c.interviewDate);
+            return `<tr><th scope="row">${escapeHTML(c.interviewerName) || '(面接官未記入)'}<br><small>${escapeHTML(c.interviewDate)}${days === null ? '' : ` (${days}日前)`}</small></th>${SCORE_AXES.map(ax => `<td class="${split.includes(ax.id) ? 'split' : ''}">${c.scores[ax.id] || '-'}</td>`).join('')}<td>${Object.values(c.scores).reduce((a, b) => a + b, 0) || '-'}</td><td>${c.questions.filter(q => q.fact.trim()).length}/${c.questions.length}</td><td>${d ? d.label : '未決'}</td>${forPrint ? '' : `<td><button class="btn ghost sm" onclick="openRecord('${c.id}')">開く</button> <button class="btn danger sm" onclick="deleteCandidate('${c.id}')">削除</button></td>`}</tr>`;
+          }).join('')}</tbody>
+        </table></div>
+        ${split.length ? `<p class="cmp-note">評価が2点以上ひらいた項目は、点数を平均せず、どの発言を根拠にしたかを持ち寄って確認してください。</p>` : ''}
+      </section>`;
+  }).join('');
+}
+
+function renderCompare() {
+  document.getElementById('main').innerHTML = `
+    <div class="head-band">
+      <h2 class="h-title">比較</h2>
+      <div class="h-meta"><button class="btn" onclick="printSheet()">比較表を印刷</button></div>
+    </div>
+    <p class="cmp-lead">氏名と応募ポジションが同じ記録をまとめています(面接官が重なる場合は分けます)。複数の面接官で比べるときは、候補者を開いて「この候補者だけ書き出す」で渡し、各自の端末で読み込んで面接官名を入れて採点し、書き出してもらった分をこの端末で読み込んでください。</p>
+    ${state.candidates.some(hasContent) ? compareHTML(false) : '<p class="cmp-lead">記録がまだありません。</p>'}
+  `;
+}
+
+function openRecord(id) { selectCandidate(id); }
 
 function renderSidebar() {
   const list = document.getElementById('candidate-list');
@@ -1783,7 +2246,7 @@ function renderMain() {
     main.innerHTML = `
       <div class="empty-state">
         <h3>面接の記録を始める</h3>
-        <p>左の「新しい候補者」から始めてください。<br>事実と印象を分けて記録し、人当たりに引っ張られない判断をサポートします。</p>
+        <p>「新しい候補者」から始めてください。<br>事実と印象を分けて記録し、人当たりに引っ張られない判断をサポートします。</p>
         <button class="btn shu" onclick="newCandidate()">
           <svg><use href="#ic-plus"/></svg> 最初の候補者を作る
         </button>
@@ -1801,6 +2264,7 @@ function renderMain() {
       <div class="h-meta">
         <span>面接日: <strong>${escapeHTML(c.interviewDate)}</strong></span>
         <span>面接官: <strong>${escapeHTML(c.interviewerName) || '-'}</strong></span>
+        <button class="btn ghost sm" onclick="exportJSON('${c.id}')">この候補者だけ書き出す</button>
         <button class="btn ghost sm" onclick="deleteCandidate('${c.id}')">
           <svg><use href="#ic-trash"/></svg> この候補者を削除
         </button>
@@ -1811,21 +2275,18 @@ function renderMain() {
       <button class="chapter-tab ${ch === 1 ? 'active' : ''}" onclick="setChapter(1)">
         <span class="ct-num">01</span>
         <span class="ct-meta">
-          <span class="ct-eyebrow">Setup</span>
           <span class="ct-title">設計</span>
         </span>
       </button>
       <button class="chapter-tab ${ch === 2 ? 'active' : ''}" onclick="setChapter(2)">
         <span class="ct-num">02</span>
         <span class="ct-meta">
-          <span class="ct-eyebrow">Dialogue</span>
           <span class="ct-title">対話</span>
         </span>
       </button>
       <button class="chapter-tab ${ch === 3 ? 'active' : ''}" onclick="setChapter(3)">
         <span class="ct-num">03</span>
         <span class="ct-meta">
-          <span class="ct-eyebrow">Assessment</span>
           <span class="ct-title">評価</span>
         </span>
       </button>
@@ -1847,29 +2308,32 @@ function renderChapter1() {
       <div class="setup-grid">
         <div>
           <div class="fld">
-            <label class="fld-label"><span>Candidate</span><span class="jp">候補者氏名</span></label>
-            <input type="text" id="f-name" value="${escapeHTML(c.name)}" placeholder="例) 山田 花子">
+            <div class="fld-label">
+              <label class="jp" for="f-name">候補者氏名</label>
+              <span class="hint" id="f-name-note">記録はこのブラウザの中だけです</span>
+            </div>
+            <input type="text" id="f-name" value="${escapeHTML(c.name)}" placeholder="例) 山田 花子" aria-describedby="f-name-note">
           </div>
           <div class="fld">
-            <label class="fld-label"><span>Position</span><span class="jp">応募ポジション</span></label>
+            <label class="fld-label" for="f-pos"><span class="jp">応募ポジション</span></label>
             <input type="text" id="f-pos" value="${escapeHTML(c.position)}" placeholder="例) 看護部 主任候補 / 医事課 経験者枠">
           </div>
           <div class="fld">
-            <label class="fld-label"><span>Interview Date</span><span class="jp">面接日</span></label>
+            <label class="fld-label" for="f-date"><span class="jp">面接日</span></label>
             <input type="date" id="f-date" value="${escapeHTML(c.interviewDate)}">
           </div>
           <div class="fld">
-            <label class="fld-label"><span>Interviewer</span><span class="jp">面接官名</span></label>
-            <input type="text" id="f-interviewer" value="${escapeHTML(c.interviewerName)}" placeholder="例) 橋本 渉">
+            <label class="fld-label" for="f-interviewer"><span class="jp">面接官名</span></label>
+            <input type="text" id="f-interviewer" value="${escapeHTML(c.interviewerName)}" placeholder="例) 架空 次郎">
           </div>
 
           <hr class="sep">
 
           <div class="fld">
-            <label class="fld-label">
-              <span>Job Category</span><span class="jp">職種</span>
-              <span class="hint">現場実態に踏み込む4問が変わる</span>
-            </label>
+            <div class="fld-label">
+              <span class="jp">職種</span>
+              <span class="hint">選ぶと、質問が4問変わります</span>
+            </div>
             <div class="role-pick">
               ${JOB_CATEGORIES.map((r, i) => `
                 <button class="role-card ${c.category === r.id ? 'selected' : ''}" onclick="setCategory('${r.id}')">
@@ -1880,7 +2344,7 @@ function renderChapter1() {
               `).join('')}
             </div>
 
-            <div class="fld-sub-title"><span>Experience Level</span><span class="jp">経験レベル</span></div>
+            <div class="fld-sub-title"><span class="jp">経験</span></div>
             <div class="role-pick cols-2">
               ${LEVEL_TYPES.map((r, i) => `
                 <button class="role-card lvl ${c.level === r.id ? 'selected lvl' : ''}" onclick="setLevel('${r.id}')">
@@ -1894,8 +2358,8 @@ function renderChapter1() {
             <div class="pmi-toggle ${c.pmiContext ? 'on' : ''}" onclick="togglePMI()">
               <span class="pt-num">＋</span>
               <span class="pt-meta">
-                <span class="pt-name">PMI 状況下の面接</span>
-                <span class="pt-desc">統合・体制変更直後ならON。新体制適応の質問4問を末尾に追加</span>
+                <span class="pt-name">統合や体制変更の直後の面接</span>
+                <span class="pt-desc">新しい体制への向き合い方を聞く質問を4問足します</span>
               </span>
               <span class="pmi-switch"></span>
             </div>
@@ -1904,15 +2368,15 @@ function renderChapter1() {
           <hr class="sep">
 
           <div class="fld">
-            <label class="fld-label">
-              <span>Must Haves</span>
-              <span class="hint">採用で外せない条件を3つ。面接の軸になる</span>
-            </label>
+            <div class="fld-label">
+              <span class="jp">外せない3条件</span>
+              <span class="hint">募集の仕事に必要なことだけを書きます</span>
+            </div>
             <div class="must-list">
               ${[0, 1, 2].map(i => `
                 <div class="must-row">
                   <span class="must-num">${i + 1}</span>
-                  <input type="text" id="f-must-${i}" value="${escapeHTML(c.mustHaves[i] || '')}" placeholder="例) 急性期病棟経験あり / 計数感覚 / 主体的に動ける">
+                  <input type="text" id="f-must-${i}" aria-label="外せない条件 ${i + 1}" value="${escapeHTML(c.mustHaves[i] || '')}" placeholder="例) 急性期病棟の経験">
                 </div>
               `).join('')}
             </div>
@@ -1923,7 +2387,7 @@ function renderChapter1() {
           <div class="tmpl-box">
             <div class="tmpl-head">
               <div>
-                <div class="tmpl-title">質問テンプレ <small style="font-weight:400;color:var(--sumi-3);font-size:11px">(職種×レベルから自動生成・編集可)</small></div>
+                <div class="tmpl-title">聞く質問 <small style="font-weight:400;color:var(--sumi-3);font-size:12px">職種と経験から作っています。直せます</small></div>
               </div>
               <div class="tmpl-action">
                 <button class="btn ghost sm" onclick="regenerateTemplate()">標準に戻す</button>
@@ -1934,7 +2398,7 @@ function renderChapter1() {
               ${c.questions.map((q, i) => `
                 <div class="tmpl-q">
                   <div class="tmpl-q-num">Q${i + 1}</div>
-                  <textarea class="tmpl-q-text" rows="2" oninput="updateQuestionText(${i}, this.value)">${escapeHTML(q.q)}</textarea>
+                  <textarea class="tmpl-q-text" rows="2" aria-label="質問${i + 1}" oninput="updateQuestionText(${i}, this.value); fitText(this)">${escapeHTML(q.q)}</textarea>
                   <button class="tmpl-q-del" onclick="removeQuestion(${i})" title="削除">
                     <svg><use href="#ic-x"/></svg>
                   </button>
@@ -1943,15 +2407,17 @@ function renderChapter1() {
             </div>
 
             <div class="tmpl-add">
-              <input type="text" id="add-q-input" placeholder="質問を追加…(Enter)">
+              <input type="text" id="add-q-input" aria-label="足す質問" placeholder="質問を足す">
               <button class="btn shu sm" onclick="addQuestion()">
                 <svg><use href="#ic-plus"/></svg> 追加
               </button>
             </div>
           </div>
 
+          ${FAIR_HIRING_HTML}
+
           <div style="margin-top:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--kami-2);border-left:3px solid var(--moegi);font:400 12px/1.7 var(--sans-jp);color:var(--sumi-2)">
-            <strong style="color:var(--moegi-deep)">設計のコツ:</strong> 質問は8問前後がちょうどいい。多すぎると深掘りできず、印象だけで判断しがちになる。
+            質問が多いと1つずつを深く聞けません。時間に合わせて減らしてください。
           </div>
         </div>
       </div>
@@ -1988,7 +2454,15 @@ function renderChapter1() {
   document.getElementById('add-q-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); addQuestion(); }
   });
+  fitQuestions();
 }
+
+function fitText(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 2 + 'px';
+}
+function fitQuestions() { document.querySelectorAll('.tmpl-q-text').forEach(fitText); }
+window.addEventListener('resize', fitQuestions);
 
 function renderChapter2() {
   const c = getCurrent();
@@ -2007,6 +2481,8 @@ function renderChapter2() {
         </div>
       </div>
 
+      ${FAIR_HIRING_HTML}
+
       ${c.questions.map((q, i) => `
         <div class="qa-block">
           <div class="qa-q">
@@ -2016,7 +2492,6 @@ function renderChapter2() {
           <div class="qa-body">
             <div class="qa-cell fact">
               <div class="qa-cell-label">
-                <span>Fact</span>
                 <span class="jp">事実 — 何を言ったか</span>
               </div>
               <div class="qa-cell-hint">候補者の発言・経験・数字。固有名詞や具体例を残す</div>
@@ -2024,7 +2499,6 @@ function renderChapter2() {
             </div>
             <div class="qa-cell imp">
               <div class="qa-cell-label">
-                <span>Impression</span>
                 <span class="jp">印象 — 自分が感じたこと</span>
               </div>
               <div class="qa-cell-hint">空気感・話し方・違和感・好感など、自分の主観</div>
@@ -2073,6 +2547,7 @@ function renderChapter3() {
   const body = document.getElementById('chapter-body');
   const total = Object.values(c.scores).reduce((a, b) => a + b, 0);
   const factCount = c.questions.filter(q => q.fact && q.fact.trim()).length;
+  const scored = SCORE_AXES.filter(ax => c.scores[ax.id] > 0).length;
   const biasItems = getBiasItems(c);
   const universalCount = BIAS_CHECKS.length;
   const allChecked = biasItems.length > 0 && biasItems.every((_, i) => isBiasChecked(c, i));
@@ -2087,7 +2562,7 @@ function renderChapter3() {
           <div class="score-axis">
             <div class="sa-head">
               <span class="sa-num">${String(i + 1).padStart(2, '0')}</span>
-              <span class="sa-name">${ax.name}<small>${ax.en}</small></span>
+              <span class="sa-name">${ax.name}</span>
               <span class="sa-score ${c.scores[ax.id] === 0 ? 'empty' : ''}">${c.scores[ax.id] || '-'}</span>
             </div>
             <div class="sa-desc">${ax.desc}</div>
@@ -2115,9 +2590,9 @@ function renderChapter3() {
           `).join('')}
         </div>
         <div class="score-total">
-          <div class="score-total-lab">Total</div>
+          <div class="score-total-lab">合計</div>
           <div class="score-total-val">${total}<span class="max">/25</span></div>
-          <div class="score-total-note">事実記録: ${factCount} / ${c.questions.length} 問</div>
+          <div class="score-total-note">${scored < SCORE_AXES.length ? `未採点が${SCORE_AXES.length - scored}項目あります。` : ""}事実の記録 ${factCount} / ${c.questions.length}問</div>
         </div>
       </div>
 
@@ -2185,6 +2660,20 @@ function renderChapter3() {
   });
 }
 
+// クリックで選ぶ行(div)を、キーボードでも選べるようにする
+const PICK_SELECTOR = '.cand-item, .pmi-toggle, .bias-row';
+function markPickable() {
+  document.querySelectorAll(PICK_SELECTOR).forEach(el => {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    if (!el.classList.contains('cand-item')) el.setAttribute('aria-pressed', el.classList.contains('on') || el.classList.contains('checked'));
+  });
+}
+new MutationObserver(markPickable).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches(PICK_SELECTOR)) { e.preventDefault(); e.target.click(); }
+});
+
 // ============================================================
 // トースト
 // ============================================================
@@ -2194,8 +2683,45 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), msg.length > 30 ? 6000 : 2400);
 }
+
+// ============================================================
+// 別のタブの変更
+// ============================================================
+let composing = false, syncLater = false;
+function syncFromStorage() {
+  if (composing) { syncLater = true; return; } // 日本語の変換中は描き直さない
+  try { pullStored(); } catch (e) { return; }
+  redraw();
+  if (split) showSplit();
+}
+// 入力中の場所とカーソルを保って描き直す
+function redraw() {
+  const el = document.activeElement;
+  const caret = el && typeof el.selectionStart === 'number' ? [el.selectionStart, el.selectionEnd] : null;
+  keepFocus(render);
+  const now = document.activeElement;
+  if (caret && now && typeof now.setSelectionRange === 'function') { try { now.setSelectionRange(caret[0], caret[1]); } catch (e) {} }
+  renderSaveBar();
+}
+function showSplit() {
+  if (!split) return;
+  if (composing) { syncLater = true; return; }
+  split = 0;
+  redraw();
+  toast('別のタブでも直されていた記録は、消さずに2件に分けて残しました。一覧で両方を確かめてください');
+}
+window.addEventListener('storage', e => { if (e.key === null || e.key === STORAGE_KEY) syncFromStorage(); });
+window.addEventListener('pageshow', e => { if (e.persisted) syncFromStorage(); });
+document.addEventListener('compositionstart', () => { composing = true; });
+document.addEventListener('compositionend', () => {
+  composing = false;
+  if (syncLater) { syncLater = false; setTimeout(syncFromStorage, 0); }
+});
+window.addEventListener('beforeunload', e => {
+  if (state.candidates.some(c => dirty.has(c.id) && !isBlank(c))) { e.preventDefault(); e.returnValue = ''; }
+});
 
 // ============================================================
 // 起動
@@ -2212,6 +2738,7 @@ if (!state.currentId && state.candidates.length > 0) {
   state.currentId = state.candidates[0].id;
 }
 render();
+renderSaveBar();
 </script>
 </body>
 </html>
